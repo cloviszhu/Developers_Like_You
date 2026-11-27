@@ -13,7 +13,7 @@ export const STYLE = {
 };
 export const LINE_MAX = 36;            // world width of a file column (60 characters)
 
-/* Colour and shape of each style. One meaning per colour (see the token list in index.html). */
+/* Colour and shape of each style. One meaning per colour (see the token list at the top of next.html). */
 export function styleTable(t) {
   const col = new Float32Array(64), shp = new Float32Array(64);
   const set = (id, hex, alpha, r, ring = 0, halo = 0, world = 0) => {
@@ -92,6 +92,13 @@ export function buildLayouts(S, reader, old, opts = {}) {
   const pay = make();
   const payInfo = payLayout(S, reader, pay, put, YOU, nearIdx);
   hideOld(pay);
+
+  // every 2025 respondent stands in the chart or in one pen in each chart scene: base + pens = N
+  const towerTotal = d3.sum(towerInfo.floors, f => f.n) + d3.sum(towerInfo.pens, p => p.n);
+  const payTotal = payInfo.baseN + d3.sum(payInfo.pens, p => p.n);
+  const nightTotal = d3.sum(nightInfo.buildings[2].levels);
+  console.assert(towerTotal === N && payTotal === N && nightTotal === N,
+    'base + pens should equal the respondents', { towerTotal, payTotal, nightTotal, N });
 
   return { count, YOU, OLD0, nearIdx, layouts: { file, crowd, crowdYou, towers, pay, night },
     towerInfo, payInfo, nightInfo, file: { x: FILE_X, y: FILE_Y, perCol: PER_COL, adv } };

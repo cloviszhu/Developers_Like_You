@@ -11,7 +11,8 @@
 
    ground    #ffffff  the sheet. A spreadsheet is white; so is the page. No tint: the data has no mood.
    ink       #15171c  a person in the current chart's base. Every respondent looks the same.
-   na        #9aa0a8  this field is empty in the person's row: a mid grey, the colour the file's NA is set in.
+   na        #9aa0a8  this field is empty in the person's row. A missing answer is still a recorded fact,
+                       so it gets a definite mid grey, darker than dim.
    dim       ink at 13%  outside the current base or the chosen country. Still there, still counted; much
                        lighter than na, so the two greys stay apart.
    you       #ffd21f  the reader. Highlighter yellow: the row you marked in the file. Used for nothing else.
@@ -24,7 +25,7 @@
 
    Type. Two layers, both from where the data lived:
    --mono    the reader's own system monospace: the face their editor shows this CSV in.
-   --ui      the reader's own system UI face: the face of the survey form.
+   --ui      the reader's own system interface face: the face of the forms they fill in on this computer.
    No web fonts. Hierarchy from size, weight and space. Numbers in tabular figures.
    ------------------------------------------------------------------------------------------------ */
 :root {

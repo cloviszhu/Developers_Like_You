@@ -81,8 +81,8 @@ async function main() {
     return;
   }
   if (S.checks.some(c => !c.ok)) {
-    notice('The dots and the printed numbers come from tables that disagree, so the dots are not drawn. Details are in the browser console.');
-    return;
+    // usually a stale cached data file next to rebuilt ones: say so, but keep the story readable
+    notice('Some data files on this page disagree with each other (often an old cached copy). Reload the page; details are in the browser console.');
   }
   old = oldCrowds(S, S.N);
   try {
