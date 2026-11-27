@@ -23,6 +23,36 @@ const LEARN = {   // 2025 question: "How did you learn to code in the past year?
   'Videos (not associated with specific online course or certification)': ['Videos', 'learned new coding skills from videos this past year']
 };
 
+/* Which six cards a reader sees. Alex (slot 3, the centre card) is always there. The other five slots each
+   draw one person from that slot's pool in data/story_cards_2025.csv (20 real respondents per role, 4 per
+   country); the five countries are shuffled across the five slots, so every draw spans all five countries.
+   The draw is kept for 15 minutes in localStorage, so a refresh or a new tab shows the same cards.
+   ?seed=<number> fixes the draw (for screenshots). */
+const CARD_KEY = 'dly-cards', CARD_TTL = 15 * 60 * 1000;
+function cardSeed() {
+  const q = new URLSearchParams(location.search).get('seed');
+  if (q !== null && /^\d+$/.test(q)) return Number(q) >>> 0;
+  try {
+    const s = JSON.parse(localStorage.getItem(CARD_KEY) || 'null');
+    if (s && Number.isInteger(s.seed) && Date.now() - s.at >= 0 && Date.now() - s.at < CARD_TTL) return s.seed;
+  } catch (e) { /* storage blocked or unreadable: draw again */ }
+  const seed = Math.floor(Math.random() * 2 ** 32);
+  try { localStorage.setItem(CARD_KEY, JSON.stringify({ seed, at: Date.now() })); } catch (e) { /* not stored: next visit draws again */ }
+  return seed;
+}
+function mulberry32(a) {                // small seeded random number generator, 0 <= x < 1
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function drawCards(rows, seed) {
+  const rnd = mulberry32(seed);
+  const pool = rows.filter(d => d.pool === 1);
+  const slots = [...new Set(pool.map(d => d.slot))].sort((a, b) => a - b);
+  const countries = [...new Set(pool.map(d => d.country))];
+  for (let i = countries.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [countries[i], countries[j]] = [countries[j], countries[i]]; }
+  const drawn = slots.map((s, i) => { const cell = pool.filter(d => d.slot === s && d.country === countries[i]); return cell[Math.floor(rnd() * cell.length)]; });
+  return rows.filter(d => d.pool === 0).concat(drawn).sort((a, b) => a.slot - b.slot);
+}
+
 /* One story card = one real 2025 respondent (data/story_cards_2025.csv). Only the name is added. */
 function toPersona(c, heatRoles, heatBands, payBands) {
   const langs = String(c.languages).split(';').map(s => s.replace(' (all shells)', ''));
@@ -114,15 +144,15 @@ function loadData() {
       }];
     }));
 
-    /* --- Story cards --- */
-    cards.sort((a, b) => a.card_order - b.card_order);
-    const personas = cards.map(c => toPersona(c, heatRoles, heatBands, payBands));
+    /* --- Story cards: Alex plus one drawn person for each other slot --- */
+    const seed = cardSeed();
+    const personas = drawCards(cards, seed).map(c => toPersona(c, heatRoles, heatBands, payBands));
 
     return {
       roomCounts: grp, totalDots,
       countries, scopes, heatRoles, heatBands, payBands,
       aiYears: [...new Set(ai.map(d => d.year))],
-      personas,
+      personas, cardSeed: seed,
       respondents,
       aboutN: Math.round(respondents / 1000) * 1000
     };
