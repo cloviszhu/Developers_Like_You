@@ -66,7 +66,9 @@ body.ready #stage { opacity: 1; }
 .cap h2 { font-size: 36px; line-height: 44px; }
 .cap p { margin: 10px 0 0; font-size: 20px; line-height: 28px; color: var(--mute); max-width: 1000px; }
 .dark .cap p { color: #a8b0bd; }
-.cap .col { display: inline-block; font: 500 16px/26px var(--mono); padding: 0 9px; border: 1px solid currentColor; margin-bottom: 12px; }
+.cap .col { display: inline-block; font: 500 16px/26px var(--mono); padding: 0 9px; border: 1px solid currentColor; margin-bottom: 8px; vertical-align: top; }
+.cap .ask { display: inline-block; max-width: 1560px; margin: 3px 0 8px 14px; font-size: 15px; line-height: 20px; color: var(--mute); }
+.dark .cap .ask { color: #8f98a8; }
 .cap.low { top: auto; bottom: 0; left: 0; width: 1920px; box-sizing: border-box; padding: 34px 80px 64px; background: var(--ground);
   border-top: 1px solid var(--rule); }
 
@@ -157,15 +159,15 @@ body.ready #stage { opacity: 1; }
   <div class="cap" id="cap-dots"><h2>One dot per person.</h2><p>Not one dot per hundred. Every chart that follows moves these same dots, and anyone a chart leaves out stays on screen, counted.</p></div>
   <div class="cap" id="cap-goal"><h1>Before you plan a career, look at the people already where you’re going.</h1><p>Answer three questions and you become row 49,192.</p></div>
   <div class="cap" id="cap-you"><h2>You are row 49,192.</h2><p>Your dot sits on the rim, where the next row of the file would go.</p></div>
-  <div class="cap" id="cap-tow"><div class="col">WorkExp</div><h2>Each role is a building. People stand on the floor of their years.</h2><p>A building holds many people at different stages, not one person climbing it. Everyone the chart leaves out stands below, counted by reason.</p></div>
-  <div class="cap" id="cap-pay"><div class="col">ConvertedCompYearly</div><h2 id="pay-h">Pay by years of work</h2><p id="pay-p"></p></div>
-  <div class="cap" id="cap-night"><div class="col">AISelect · AIAcc</div><h2>Three years, three crowds, lights on.</h2><p>A lit dot uses AI tools; a warm one also trusts what they produce. Each year is a different set of people, at true size. The grey annex holds those who skipped the question: 31.5% in 2025. Counted as non-users, 2025 use would be 53.8%.</p></div>
+  <div class="cap" id="cap-tow"><div class="col">WorkExp</div><div class="ask">“How many years of professional work experience do you have? … If your answer is ‘0’, please leave blank.”</div><h2>Each role is a building. People stand on the floor of their years.</h2><p>A building holds many people at different stages, not one person climbing it. Everyone the chart leaves out stands below, counted by reason.</p></div>
+  <div class="cap" id="cap-pay"><div class="col">ConvertedCompYearly</div><div class="ask">“What is your current total annual compensation (salary, bonuses, and perks, before taxes and deductions) …?” Converted to US dollars by the survey.</div><h2 id="pay-h">Pay by years of work</h2><p id="pay-p"></p></div>
+  <div class="cap" id="cap-night"><div class="col">AISelect · AIAcc</div><div class="ask">“Do you currently use AI tools in your development process?” · “How much do you trust the accuracy of the output from AI tools as part of your development workflow?”</div><h2>Three years, three crowds, lights on.</h2><p>A lit dot uses AI tools; a warm one also trusts the output. Each year is a different crowd, drawn at true size; those who skipped the question stand in the grey annex.</p></div>
 
   <form id="q" autocomplete="off">
     <h3>Three questions. Your answers stay in this browser.</h3>
-    <fieldset><legend>DevType · what do you do, or want to do?</legend><div class="roles"></div></fieldset>
+    <fieldset><legend>DevType · your current job, or the one you want</legend><div class="roles"></div></fieldset>
     <div>
-      <fieldset><legend>Country · where do you work?</legend><div class="countries"></div></fieldset>
+      <fieldset><legend>Country · where do you live?</legend><div class="countries"></div></fieldset>
       <fieldset class="yrs"><legend>WorkExp · years of professional work</legend>
         <output></output>
         <input type="range" name="years" min="0" max="50" value="2" aria-label="Years of professional work">

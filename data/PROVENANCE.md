@@ -251,6 +251,8 @@ Rule: among respondents with the same role code and country code (code 6 = any c
 
 Full-stack, Canada, 2 years gives #336, the respondent the earlier page called Alex. 1,505 different people can be picked.
 
+Question wording on the redesign's chapter heads is quoted from the 2025 schema in the same archive, `packages/archive/2025/schema.csv` at the pinned commit (30,403 bytes, SHA-256 `1d24951e04eab46c6f9fecef6ce8e6b32a0a14a3f0eecdcf62f70833a74b3ff8`; read on 2026-11-27): `WorkExp` (QID14), `DevType` (QID15), `Country` (QID20, "Where do you live?"), `CompTotal` (QID22, the answer `ConvertedCompYearly` is converted from), `AISelect` (QID78), `AIAcc` (QID80). Where a quote is shortened, the page shows "…".
+
 `file_rows_2025.csv` holds every row the redesign prints verbatim, in `ResponseId`, `DevType`, `WorkExp`, `Country`, `LanguageWantToWorkWith`, `AISelect`, `AIAcc` (missing answers written `NA`): the first 40 and last 8 rows of the file and the 1,505 people above, 1,517 rows. The page adds no names.
 
 ## What changed from Prototype 1

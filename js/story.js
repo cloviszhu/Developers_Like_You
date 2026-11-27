@@ -286,6 +286,9 @@ function buildNightLabels(g) {
     svg('text', { x: b.x, y: b.top + b.h + 32, class: 'val lit' }, g).textContent = `use: ${a.adoption_pct.toFixed(1)}%`;
     svg('text', { x: b.x, y: b.top + b.h + 56, class: 'val warm' }, g).textContent = `trust: ${a.trust_pct.toFixed(1)}%`;
     svg('text', { x: b.annexX, y: b.top + b.h + 32, class: 'axis' }, g).textContent = b.annexW > 40 ? 'skipped' : '';
+    // the second reading: skipped answers counted as non-users (users_n / respondents_n)
+    if (b.year === 2025) svg('text', { x: b.x, y: b.top + b.h + 80, class: 'axis' }, g).textContent =
+      `${(100 * a.use_answered_n / a.respondents_n < 70 ? (100 - 100 * a.use_answered_n / a.respondents_n).toFixed(1) + '% skipped; ' : '')}counting them as non-users, use is ${(100 * a.users_n / a.respondents_n).toFixed(1)}%`;
     // the level key, beside the 2025 building and its annex
     if (j !== 2) return;
     const C = b.w / ni.p;
