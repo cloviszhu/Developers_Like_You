@@ -41,6 +41,11 @@ Scope rule: the chart tables have one block for all respondents and one each for
 | story_cards_2025.csv | Opening cards | Alex (lowest ResponseId that fits a written rule) plus a pool of 100 real 2025 respondents: 5 roles × 5 countries × the 4 lowest ResponseIds; each reader sees Alex and 5 drawn cards (kept 15 minutes; `?seed=` fixes the draw) |
 | ai_trust_by_frequency_2025.csv | draft A (process book) | Trust distribution by AI-use frequency, 2025 |
 | languages_wanted_by_experience_2025.csv | draft B (process book) | Wanted languages, professional developers, WorkExp 1–5 vs 6+ |
+| people_2025.csv | redesign (`next.html`): one dot per respondent | One coded row per 2025 respondent (role, WorkExp, country, profession, pay, languages used / wanted, AI use and trust, printed row length); places the dots and counts the people each chart leaves out |
+| nearest_2025.csv | redesign: the reader's nearest row | For every answer to the three opening questions, the ResponseId of one real 2025 respondent picked by a written rule |
+| file_rows_2025.csv | redesign: rows printed verbatim | The first 40 and last 8 rows of the 2025 file and every possible nearest row, in the reader's-row columns |
+
+`python scripts/check_people.py` checks the three redesign tables against the tables above and the raw 2025 file. The redesign is described in `docs/features/redesign-49191.md`; its page is `next.html` (open `http://localhost:8000/next.html`).
 
 Sources, question wording, bases, sample sizes and caveats for each table are in [data/PROVENANCE.md](data/PROVENANCE.md).
 

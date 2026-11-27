@@ -209,6 +209,50 @@ What the card shows:
 - Languages: the first few from `LanguageHaveWorkedWith` in the survey's own order, with a count of the rest. The order is not a ranking.
 - The marker that follows the chosen person through the heatmap and the pay chart uses that person's own role and `WorkExp` (columns `heat_role`, `heat_band`, `pay_band`).
 
+### `people_2025.csv` · the redesign: one dot per respondent
+
+Used by `next.html` (the redesign, `docs/features/redesign-49191.md`). Every printed number there still comes from the tables above; this table only places the dots and gives the counts of the people a chart leaves out.
+
+- One row per 2025 respondent, 49,191 rows, `id` = `ResponseId` (1–49,191 without gaps). An empty cell is a missing answer, as in the raw file.
+- `role`: 0 full-stack, 1 back-end, 2 front-end, 3 architect, 4 desktop or enterprise (the five heatmap roles), 5 Student, 6 any other `DevType`.
+- `exp`: `WorkExp` years. `country`: 1 Canada, 2 United States, 3 United Kingdom, 4 Germany, 5 India, 6 any other country. `pro`: 1 = "I am a developer by profession".
+- `pay`: `ConvertedCompYearly` as in the raw file (USD, nominal, self-reported). The 2025 file has no value at or below zero; the smallest is $1.
+- `used`, `want`: bitmask over the eight story languages (bit 0 Python, 1 SQL, 2 HTML/CSS, 3 JavaScript, 4 TypeScript, 5 Rust, 6 Bash/Shell, 7 Go); empty = question skipped; 0 = answered, none of the eight.
+- `ai`: 1 daily, 2 weekly, 3 monthly or less (the three "Yes" answers), 4 "No, but I plan to soon", 5 "No, and I don't plan to". `trust`: 1 Highly distrust … 5 Highly trust.
+- `row_len`: characters in the row printed in the seven columns of `file_rows_2025.csv`; the length of that row's line in the opening.
+
+Counts the redesign prints from this table (all respondents unless a country is named):
+
+| Scene | Base | People beside the chart |
+| --- | ---: | --- |
+| `WorkExp` towers | 24,615 | another role or Student 18,299 · no `DevType` 5,511 · no `WorkExp` in the five roles 766 |
+| Pay, Canada | 769 | no country 13,754 · another country 34,132 · not a developer by profession 299 · no pay 232 · no `WorkExp` 5 |
+| Pay, United States | 4,341 | no country 13,754 · another country 28,204 · not a developer by profession 1,702 · no pay 1,155 · no `WorkExp` 35 |
+| Pay, United Kingdom | 1,268 | no country 13,754 · another country 33,395 · not a developer by profession 443 · no pay 326 · no `WorkExp` 5 |
+| Pay, Germany | 1,762 | no country 13,754 · another country 32,412 · not a developer by profession 703 · no pay 547 · no `WorkExp` 13 |
+| Pay, India | 915 | no country 13,754 · another country 32,890 · not a developer by profession 701 · no pay 903 · no `WorkExp` 28 |
+| Languages | 27,079 | skipped "worked with" 17,520 · answered it but skipped "want" 4,592 |
+| AI, 2025 | 33,720 answered | skipped the use question 15,471; users who skipped the trust question 343 |
+
+The pay chart's axis stops at the 97th percentile of the country's base, rounded up to a multiple of $50,000 above $200,000, $25,000 above $50,000, else $10,000. People above it stand in a counted row at the top: Canada $250K (13 above), United States $450K (116), United Kingdom $300K (23), Germany $175K (48), India $125K (25).
+
+The 2023 and 2024 crowds at night are drawn from `ai_trends.csv` (all respondents): users who trust = `trust_pct` × `trust_answered_n` / 100 (a whole number in every row), other users who answered trust, users who skipped trust (`users_n` − `trust_answered_n`: 154 and 360), non-users, and those who skipped the use question (1,211 and 4,530).
+
+### `nearest_2025.csv` and `file_rows_2025.csv` · the reader's nearest row
+
+The redesign asks the reader three questions (role: the five heatmap roles, Student or something else; whole years of professional work, 0–50; country: the five or somewhere else) and shows one real 2025 respondent like them. `nearest_2025.csv` has one row per combination (7 × 6 × 51 = 2,142) with the `response_id` picked and `match` (0 = same role and country; 1 = country dropped, which never happens with this data).
+
+Rule: among respondents with the same role code and country code (code 6 = any country outside the five; people with no role or no country are never picked):
+
+- years 1 or more: the closest `WorkExp` among those who gave one;
+- years 0: someone who left `WorkExp` blank (the question says to leave 0 years blank), preferring people who are not developers by profession, because a blank can also be a skipped answer; 9 of the 42 people picked for 0 years are professionals, in cells where nobody else left it blank;
+- if that group is empty, the closest `WorkExp` with a blank counting as 0;
+- lowest `ResponseId` on a tie.
+
+Full-stack, Canada, 2 years gives #336, the respondent the earlier page called Alex. 1,505 different people can be picked.
+
+`file_rows_2025.csv` holds every row the redesign prints verbatim, in `ResponseId`, `DevType`, `WorkExp`, `Country`, `LanguageWantToWorkWith`, `AISelect`, `AIAcc` (missing answers written `NA`): the first 40 and last 8 rows of the file and the 1,505 people above, 1,517 rows. The page adds no names.
+
 ## What changed from Prototype 1
 
 | Item | Prototype 1 | Now |
@@ -251,3 +295,5 @@ What the card shows:
 On 2026-11-26 a separate pandas script (not sharing code with the build script) recomputed every per-country number above from the raw files: role shares, heatmap bases and peaks, pay medians and quartiles, language shares, AI use and trust per year, and AI use by experience. All values match the CSVs.
 
 A second calculation that shares no code with the build script (Python standard library only, reading the raw CSVs directly) reproduces all nine tables: 344 rows, 1,926 cells, no differences. It re-selects the six story cards from the written rule and compares each field with the raw record. (That check was run on 2026-11-19, before the card pool. The pool's candidate counts were recomputed separately on 2026-11-26 and match the table above.)
+
+`scripts/check_people.py` (2026-11-27; standard library only, no code shared with the build) checks the redesign's tables. From `people_2025.csv` it recomputes every count the redesign draws and compares it with the tables above: role shares (the five roles, Student, and the sum of the other roles), all 240 heatmap cells, pay n and quartiles from the exact pay values, language counts, the 2025 AI counts, AI use by experience and trust by frequency. From the raw 2025 file it recomputes the people beside each chart (the table above), prints the pay axis limits, checks the 1,517 printed rows field by field and the `row_len` of all 49,191 rows, and re-selects all 2,142 nearest rows. Result: no differences. It does not reproduce the 26 individual "other" roles of `role_share_2025.csv` (only their sum), `languages_wanted_by_experience_2025.csv` (Java and C# are not coded) or `story_cards_2025.csv`.
