@@ -1,0 +1,354 @@
+# Redesign · one dot per 2025 respondent
+
+- Issue: none yet. The work is in the fork `cloviszhu/Developers_Like_You`; whether it replaces the team page in `TheGreatCorrine/Developers_Like_You` is a team decision.
+- Branch: `redesign/49191`, from `feat/6-see-where-you-are` (team PR for issue #6, which includes #4, the country switch), with `feat/5-card-pool` (issue #5) merged in.
+- Status (revision 4, 2026-11-27): revised after three of the five stages of an EGM design review (a protocol in which reviewers with no project history read the spec; reports are kept locally in `.local/egm/redesign-49191/`). Data: the three new tables are built by `scripts/build_data.py`, the existing tables are byte-identical, and `scripts/check_people.py` reports no differences (output under Verification). Page: `next.html` renders milestone 1's three stills and the opening; no screenshots sent to the owner yet.
+- Deadline: not stated. The course due dates for the final page, process book and video are to be filled in by the owner.
+- Owner: Clovis Zhu ("the owner" below). He approves milestone 1. The team (Corrine Xiang, Andy Chen, Clovis Zhu) decides whether the redesign replaces the team page.
+
+## Problem
+
+Prototype 1 is the current page on the team branches: a scroll-driven story about one respondent, "Alex", with chapters on roles, experience, pay, languages and AI. The course TA's feedback, recorded in the team's issue drafts (kept locally in `.local/issues/`, numbered 1–7; 7 is the tracking list):
+
+| # | TA point (issue draft) |
+| --- | --- |
+| P1 | The fonts (Fraunces, Inter, JetBrains Mono), the cream background with navy and orange, the repeated `CHAPTER N` header and the `→` line read as the default output of an AI coding tool, and nothing explains why they were chosen (draft 3). |
+| P2 | By the end it is unclear what the core message is (draft 4). |
+| P3 | Most interaction is scrolling; the TA asked for tooltips with values, clickable roadmap stops and linked views to point to in the report (draft 5). |
+| P4 | In the languages chapter, "used" and "want" dots appear row by row, interleaved. The TA asked for all "used" first, then all "want", then the languages fewer people want than use, then Rust and Go (draft 1). |
+| P5 | A mouse-wheel notch jumps through animations; one notch moves about 0.8 s of story time (estimated from the page's 130 px per second and a 100 px notch, not measured) (draft 2). |
+| P6 | Each design choice needs a written reason in the process book, the course's report on design decisions (draft 6). |
+
+The page also shows one dot per 100 respondents, so a dot is not a person, and its charts leave out the people outside their base (no role, no pay answer, skipped the AI question) without showing them. Those exclusions are documented in `data/PROVENANCE.md` but invisible on the page.
+
+## Goals
+
+| # | Goal | Answers |
+| --- | --- | --- |
+| G1 | Every 2025 respondent is one dot. In scenes 2–6, the dots in a chart's base plus the dots in its pens equal 49,191 in every scope. | the hidden exclusions |
+| G2 | Type, colour and layout follow from one idea (the survey as a file of people), and every token has one meaning, written with its reason at the top of the stylesheet and in the process book. | P1, P6 |
+| G3 | The core message is the caption right before the questions and is restated at the end next to the reader's own row. | P2 |
+| G4 | The reader's answers, the country switch and hover on aggregate marks act on every scene; tooltips give value and n. | P3 |
+| G5 | The languages scene shows all "used", then all "want", then the languages fewer people want than use, then Rust and Go. | P4 |
+| G6 | Story time never jumps: a wheel notch plays over several frames; a long jump still arrives within a second. | P5 |
+
+## Non-goals
+
+- No new statistics beyond the aggregate tables, except these derived values, each counted from `people_2025.csv` and checked against the raw file: the pen counts; the pay axis limit and the count above it; the country assigned to each 2023/2024 dot (from the per-country counts in `ai_trends.csv`).
+- No 2026 data (team decision of 2026-11-19 stands).
+- No hovering or clicking single dots; interaction is on aggregate marks and on the reader's own row.
+- No mobile-first layout. The stage is 16:9 and scales to fit; below a 1280×720 window the page says it is best seen larger.
+- No sound.
+
+## Definitions
+
+| Term | Meaning |
+| --- | --- |
+| scene | a stretch of the story with one target arrangement of the dots (table below, numbered 0–7) |
+| chapter | scenes 2–6; each is introduced by the survey column or columns it is built from |
+| column | a field of the survey file (`WorkExp`). A vertical group of dots is a **stack**, never a column |
+| story time | seconds on the story's timeline. Scrolling moves story time; the page draws the moment at the current story time. `?t=<seconds>` freezes one moment (for screenshots) |
+| hold | a stretch of story time where nothing moves; it gets 40% of the scroll distance that a moving stretch of the same length gets |
+| beat | the start of a hold; presenter keys (←/→) jump between beats |
+| flight | a dot's move from its place in one scene to its place in the next |
+| base | the people a chart counts, as defined for that chart in `data/PROVENANCE.md` |
+| pen | a labelled block of dots beside a chart, for people outside its base, one block per reason |
+| scope | the setting of the country switch: all respondents, or one of the five countries. People inside it are **in scope** |
+| the five roles | Developer, full-stack · Developer, back-end · Developer, front-end · Architect, software or solutions · Developer, desktop or enterprise applications (the roles of Prototype 1's heatmap) |
+| the five countries | Canada · United States of America · United Kingdom of Great Britain and Northern Ireland · Germany · India |
+| the eight languages | Python · SQL · HTML/CSS · JavaScript · TypeScript · Rust · Bash/Shell · Go (the languages of Prototype 1's languages chapter) |
+| trusts | answered "Somewhat trust" or "Highly trust" to the trust question (`AIAcc`; `AIBen` in 2023, same wording) |
+| style frame | a still of a scene, rendered by the real page with real data, used to judge the look before the rest is built |
+| nearest row | the real 2025 respondent matched to the reader by the rule under Data |
+
+## Decisions
+
+The owner agreed to the first four rows on 2026-11-27 ("按推荐开做"). The rows marked † changed after review and are not yet confirmed by him.
+
+| Topic | Decision |
+| --- | --- |
+| Central idea | One dot = one 2025 respondent (G1). A counter reads "2025: 49,191" in scenes 1–6. |
+| Protagonist | The reader. Three required questions: role (the five roles, Student, or Something else), whole years of professional work (0–50; 0 = none yet), and country (the five, or Somewhere else). They become dot 49,192, and their nearest row is followed through every chapter. |
+| Data grain | A per-respondent 2025 table built from the raw file already in `data/raw/`. The aggregate tables stay the source of every printed share, median and base count. |
+| Pace | Milestone 1 is style frames (scenes 3, 4 and 6) plus scenes 0–1 animated; the full story follows only after the owner has seen them. Showing them to the TA is optional and not a gate. |
+| Rendering † | Hand-written WebGL2 for the dots; D3 for loading, scales and layout; HTML/SVG overlay for text, axes, rings and controls (the proposal said three.js). |
+| Other years † | Scene 6 adds the 2023 and 2024 respondents (89,184 and 65,437), built from `ai_trends.csv`, labelled as other people, each year with its own count. |
+| Scene 6 † | Buildings hold only those who answered the use question, all the same height; skips stand in an annex. |
+| Language | Page text in English. |
+
+## Alternatives considered
+
+| Decision | Rejected option | Why |
+| --- | --- | --- |
+| The idea: the survey as a file of people | Git commit graph (issue draft 3's suggestion: career = branch, chapter = commit, reader = `HEAD`) | It gives the monospace face a reason, but its marks are commits, not people; the story's subject is the people who answered, and a branch graph has no place for the people a chart leaves out. It can still shape the end screen. |
+| | Application dossier (draft 3, option B) | Extends the opening inbox, but has no link to the data's own form, and the dossier is about one person, not 49,191. |
+| One dot per respondent | Keep one dot per 100 (Prototype 1) | A dot that is 100 people cannot carry a person from chart to chart, and a pen of 76 dots for "skipped" hides who they are. |
+| | Aggregate marks only (bars, cells) | Simpler, but cannot show the excluded people or the reader among the others, which is the point of G1 and G3. |
+| Hand-written WebGL2 | Canvas 2D | Measured cost in Prototype 1's dot crowd (about 500 dots) is fine; at 49,191 moving dots per frame it is about 100 times more draw calls than the frame budget allows. |
+| | SVG / D3 joins | Tens of thousands of DOM nodes per scene; not viable at 49k. |
+| | A library (three.js, regl, PixiJS, deck.gl) | Each would work; all add 50–700 KB of vendored code and a second way of thinking for teammates. The one program needed (an instanced disc with two positions and a progress value) is about 200 lines with comments. Maintainability is a risk either way (see Risks). |
+| Towers of counts with the share on each floor | Keep the heatmap of within-role shares | The heatmap hides how many people each role has; towers show both: shape from the counts, share printed on each floor. |
+| True-size crowds in scene 6 | Normalise the three crowds to one size | Hides that each year is a different, smaller crowd. Equal building heights keep the shares comparable instead. |
+| Country switch as a spotlight (dim in place) | Re-lay out every chart per scope | Loses the link between scenes; people would jump between scopes. Pay is the exception (USD is not comparable across countries). |
+| A redesign in a fork | Fix P4 and P5 on the team page with two small PRs | Cheaper, and still recommended (see Risks), but it does not answer P1–P3 or P6. |
+
+## Concept
+
+### The frame: a file at the start, the reader's row at the end
+
+- **Scene 0** opens on the file itself: the header and the first 40 rows of the 2025 file, printed verbatim in the six columns of the reader's row, monospace on white, with no decoration. The camera pulls back; readable text gives way to one grey line per row (as long as that row is when printed), then to the whole file as columns of lines; each line then shrinks into its dot.
+- **Scene 7** returns to the file: its last 8 rows verbatim, the reader's nearest row, the reader's own row, and beside it a "people like you" summary in the same columns (from the aggregate tables for the reader's role, band and country), restating the core message. Below, an empty row with a blinking cursor: the next survey.
+
+### The reader's row
+
+From the moment the reader answers, one CSV-style row is pinned at the bottom of the screen with their answers in six survey columns: `DevType · WorkExp · Country · LanguageWantToWorkWith · AISelect · AIAcc`. The column of the current chapter is outlined like a selected spreadsheet cell. A question not yet reached shows `…`; an inline question the reader skips shows `NA`, as the survey records it; `WorkExp` is `NA` for 0 years, because the survey asked people with 0 years to leave it blank. Pay is never asked, so the row has no pay column.
+
+Each cell is a roadmap stop: clicking it opens a panel with that chapter's numbers for the current scope (the share or median for the reader's group, its n, the reader's place) and a link back to the chapter.
+
+### Chapter heads
+
+Each chapter is introduced by the survey column or columns it is built from, set as a column header (for example `WorkExp`), with the question as it was asked beneath it, quoted verbatim from the 2025 survey schema once that wording is checked (until then the column name alone). No `CHAPTER N`, no `→` line.
+
+### Scenes
+
+Counts are for all respondents unless a country is named.
+
+| # | Columns | Arrangement | Base | Pens |
+| --- | --- | --- | --- | --- |
+| 0 | the file | rows → lines → dots, file order | 49,191 | — |
+| 1 | — | a crowd in file order (row 1 at the centre); the reader's dot drops in at the rim as row 49,192 | 49,191 + reader | — |
+| 2 | `DevType` | six stacks: the five roles and Student | 28,389 in the five roles and Student | another role (dim): 15,291; `NA · DevType`: 5,511 |
+| 3 | `WorkExp` | five towers, one floor per band: 1–5, 6–10, 11–15, 16–20, 21–30, 31–40, 41–50, 51 and over | 24,615 (the five roles, with a `WorkExp`) | another role or Student (dim): 18,299; `NA · DevType`: 5,511; `NA · WorkExp` within the five roles: 766 |
+| 4 | `ConvertedCompYearly`, `WorkExp`, `Country`, `MainBranch` | one country; x = band 1–2, 3–5, 6–10, 11–20, 21+ years; y = pay | professional developers in that country with pay and a `WorkExp` (CA 769, US 4,341, UK 1,268, DE 1,762, IN 915) | in this order: `NA · Country` 13,754; another country (dim); not a developer by profession (dim); `NA · ConvertedCompYearly`; `NA · WorkExp` |
+| 5 | `LanguageHaveWorkedWith`, `LanguageWantToWorkWith` | one block of the people who answered both; the eight-language comparison as an overlay chart beside it | 27,079 | `NA` on "worked with": 17,520; `NA` on "want" only: 4,592 |
+| 6 | `AISelect`, `AIAcc` | night; three buildings, 2023, 2024, 2025 | those who answered the use question: 87,973 / 60,907 / 33,720 | `NA · AISelect` annex: 1,211 / 4,530 / 15,471 |
+| 7 | the file | rows again; the reader's row at the bottom | — | — |
+
+Scene rules that do not fit in the table:
+
+- **Scene 3 geometry.** Every floor has the same height. A floor's width is proportional to its count (dots at a fixed pitch, filled from the ground up and centred), so a tower's outline is the role's shape and the five towers are drawn to the same scale. Each floor wide enough carries its within-role share from `role_experience_2025.csv`; the largest is bold. Bands are not all five years wide (21–30 is ten); the process book says so.
+- **Scene 4 geometry.** Each person stands at their pay, binned to rows one dot high and spread sideways from the band's centre, so a band reads as a shape of people (identical answers such as $100,000 sit side by side). The axis stops at the 97th percentile of the base, rounded up to a multiple of $50,000 above $200,000, $25,000 above $50,000, else $10,000; people above it stand in one counted row at the top (CA $250K/13, US $450K/116, UK $300K/23, DE $175K/48, IN $125K/25). The median of each band is a stair tread, the middle half of answers a shaded riser; a band with under 30 answers gets neither, and shows its n.
+- **Scene 6 levels.** Each building holds those who answered the use question, filled from the ground up in four exclusive levels: users who trust; users who do not; users who skipped the trust question (`NA · AIAcc`: 154 / 360 / 343); people who do not use AI tools. All buildings have the same height, so a level's height is its share of those who answered, and the widths are true to size. Two readings are printed: use among those who answered (44.4% → 61.8% → 78.5%) and, for 2025, use counting skips as non-users (53.8% = `users_n / respondents_n`).
+- **Order of arrival.** Floors fill from the ground up; buildings fill from the bottom level up; pens fill first, so the people a chart leaves out step aside before the chart forms.
+- **Flights** show where a person goes; they are not a chart of their own, and the process book says so.
+
+What the reader should see, with the exceptions the data has (captions follow the scope rules in `data/PROVENANCE.md`):
+
+| # | Message |
+| --- | --- |
+| 2 | Full-stack is the largest single role in every scope. |
+| 3 | Front-end and full-stack have the two highest 1–5-year shares in every scope; where both are at least 25% (all respondents, Germany, India), "these roles have many early-career peers"; elsewhere, "more than other roles, but most have 6+ years". Architects peak at 21–30 years, except in India (11–15). A tower is different people on different floors, not one person climbing. |
+| 4 | The median peaks at 11–20 years, then levels off (Canada, United States, United Kingdom); Germany still rises slowly after 11–20 ($81K, $94K, $99K); India's 21+ band has 24 answers, so the steps stop at 11–20. |
+| 5 | More people want Rust and Go than use them, in every scope; JavaScript, SQL and Python are each used by more than 55%. |
+| 6 | Use rises every year in every scope. Trust falls every year except in India, where it rose from 59.1% to 60.4% between 2024 and 2025. Each year is a different crowd. |
+
+### Where the reader and their nearest row stand
+
+The nearest row is always the person's own dot, in the token its place calls for, with an ink ring (white at night) and its row number in the overlay.
+
+| Scene | The reader |
+| --- | --- |
+| 0 | not yet present |
+| 1 | on the rim of the crowd, as row 49,192 |
+| 2 | in their role's stack; Something else: beside the "another role" pen |
+| 3 | on their floor (five roles, 1+ years); 0 years: beside `NA · WorkExp`; Student or Something else: beside "another role or Student" |
+| 4 | on the median tread of their band (it marks "the median for your years"; pay is never asked); country not the one shown: beside "another country"; Student: beside "not a developer by profession"; 0 years: beside `NA · WorkExp` |
+| 5 | beside the block; their dot lights with the languages they chose in the inline question |
+| 6 | in the 2025 building, on the level matching their inline answers; skipped: in the annex |
+| 7 | their own row, printed under the file's last rows |
+
+### The country switch
+
+Options: all respondents, or one of the five countries. It starts on the reader's country, or on all respondents for Somewhere else. In scenes 2, 3, 5 and 6 it is a spotlight: everyone out of scope is dimmed, and within each stack, floor, block or level the in-scope dots move to its base, so the in-scope set keeps a readable shape; printed shares are those of the in-scope set. The 2023 and 2024 dots carry a country assigned from the per-country counts in `ai_trends.csv`. In scene 4 the switch moves people between the chart and the "another country" pen; all respondents shows the United States, with the label "United States (pay is shown one country at a time)". A change made while dots are flying is shown as "applies at the next stop" and takes effect at the next hold.
+
+### Interaction and linked views
+
+- **Tooltips**: one style for every aggregate mark (stack, floor, stair tread, language row, building level, pen), on hover and keyboard focus, with the value and its n, in every scope.
+- **Roadmap stops**: the cells of the reader's row.
+- **Language detail**: choosing a language in scene 5 shows the share who want it among professional developers with 1–5 vs. 6+ years (`languages_wanted_by_experience_2025.csv`, all respondents only, base printed; Bash/Shell is not in that table and says so).
+- **Linked views**: the reader's answers place their dot and nearest row in every scene; the switch acts on every scene; hovering a language lights its users, then its wanters, in the scene 5 block; the dots themselves link every 2025 scene by person.
+- **Inline questions**: scene 5 asks which of the eight languages the reader wants to work with next year; scene 6 asks whether they use AI tools and how much they trust the output. Both can be skipped (`NA`).
+- **The gate**: until the three questions are answered, story time stops at the questions; scrolling further shows "Answer the three questions to continue".
+
+## Architecture
+
+```
+data/*.csv ──d3.csv──► people.js ──► layouts.js ──► gl.js (WebGL2: dots)
+                         │  count check    │ one layout per scene:        ▲
+                         ▼                 │ x, y, style, delay per dot   │ camera
+                    aggregate tables ──────┴──► story.js ─────────────────┘
+                    (every printed number)        │ scroll → story time → scene
+                                                  ▼
+                                    HTML/SVG overlay (text, axes, rings, controls)
+```
+
+- `people.js` loads the tables and compares the counts each scene draws with the aggregate tables; on a mismatch the dots are not drawn.
+- `layouts.js` computes, for each scene, every dot's position, style and start delay with D3. Layouts depend on the reader's answers and are rebuilt when they change.
+- `gl.js` holds one WebGL2 program. Each frame blends every dot from its place in one layout to its place in the next by a progress value from 0 to 1, along a short curve; each dot is an instanced capsule (a disc for a person, a thin bar for a file row).
+- `story.js` turns the scroll position into story time, picks the two layouts and the progress for that time, and moves one camera (centre and zoom) shared by the dots and the overlay, so text and dots stay in register.
+- During milestone 1 the new page is `next.html` beside the current `index.html`.
+
+## Visual system
+
+Every token has one meaning across the story; values and reasons are at the top of the stylesheet.
+
+| Token | Meaning | Rule |
+| --- | --- | --- |
+| ground | the page, a sheet | white; dark only in scene 6, where light means "uses AI tools" |
+| ink | a person in the current chart's base | near-black dot, the same for every respondent |
+| `NA` | this field is empty in the person's row | mid-grey dot (`#9aa0a8`), in a pen or annex labelled `NA · <column>` |
+| dim | out of the current base or out of scope, for any other reason | ink at 13% opacity, much lighter than `NA` |
+| you | the reader | highlighter-yellow dot with an ink ring (white at night) and the label "you"; yellow is used for nothing else |
+| nearest row | the matched respondent | their own dot; an ink ring (white at night) and the row number in the overlay |
+| night levels (scene 6 only) | trusts / does not trust / `NA · AIAcc` / does not use | warm amber / cool blue / grey / dark blue-grey on the dark ground |
+
+Rings are drawn only around single dots (the reader, the nearest row) in the overlay, at a fixed 16–18 px. In the crowds, state is shown by position and colour only.
+
+Dot pitch on the 1920×1080 stage (stage pixels): crowd about 4; towers 2.5–3.5 (the largest that fits); pay 2.6; pens 1.85–2.25; night 1.9. Below 1280×720 these fall under one device pixel on a 1× screen, hence the minimum window.
+
+Type: two layers, both from the reader's own computer. The data layer (the file, column names, counts, the reader's row) uses the system monospace (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`), the face an editor shows a CSV in. The people layer (sentences, questions) uses the system interface face (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`), the face of the forms the reader fills in on that computer. No web fonts. Hierarchy comes from size, weight and space; numbers use tabular figures. Windows and macOS faces differ; the layout measures text at runtime.
+
+Motion: flights follow short curves and the order of arrival above. `prefers-reduced-motion` replaces flights with cross-fades.
+
+## Data
+
+New outputs of `scripts/build_data.py` (ODbL 1.0, same attribution as the survey):
+
+| File | Rows | Content |
+| --- | --- | --- |
+| `data/people_2025.csv` | 49,191 | `id` (ResponseId, 1–49,191 without gaps); `role` (0–4 the five roles, 5 Student, 6 another role, empty = no answer); `exp` (`WorkExp` years); `country` (1–5 the five countries, 6 another country, empty = no answer); `pro` (1 = "I am a developer by profession"); `pay` (`ConvertedCompYearly` as in the raw file; the raw file has no value ≤ 0); `used`, `want` (bitmask over the eight languages, bit 0 = Python … bit 7 = Go; empty = question skipped; 0 = answered, none of the eight); `ai` (1 daily, 2 weekly, 3 monthly or less, 4 no but planning, 5 no plans; empty = skipped); `trust` (1 highly distrust … 5 highly trust; empty = skipped); `row_len` (characters in the row printed in the six reader's-row columns) |
+| `data/nearest_2025.csv` | 2,142 | for every combination of the reader's answers (role 0–6 as above; country 1–5 as above, 6 = Somewhere else; years 0–50), `response_id` of their nearest row and `match` (0 = same role and country, 1 = country dropped) |
+| `data/file_rows_2025.csv` | 1,517 | rows printed verbatim, in `ResponseId` plus the six reader's-row columns: the first 40 and last 8 rows of the file and every possible nearest row |
+
+Nearest-row rule: among 2025 respondents with the same role answer and the same country answer ("Somewhere else" = any country outside the five; people with no role or no country are never picked):
+
+- years ≥ 1: the closest `WorkExp` among those who gave one;
+- years = 0: someone who left `WorkExp` blank (the question says to leave 0 years blank), people who are not developers by profession first, because a blank can also be a skipped answer;
+- if that group is empty, the closest `WorkExp` with a blank counting as 0;
+- lowest ResponseId on a tie; if nobody has that role and country, the country condition is dropped (`match` = 1; this never happens with the 2025 data).
+
+Full-stack, Canada, 2 years gives #336, the respondent Prototype 1 called Alex.
+
+Where numbers come from: printed shares, medians, quartiles and base counts from the aggregate CSVs, as before; the derived values listed under Non-goals from `people_2025.csv`; the night's 2023 and 2024 counts from `ai_trends.csv` (users who trust = `trust_pct × trust_answered_n / 100`, a whole number in every row).
+
+`scripts/check_people.py` (Python standard library only, no code shared with the build):
+
+- from `people_2025.csv`, recomputes every count a scene draws and compares it with the aggregate tables: role shares (five roles, Student, and the sum of the other roles), heatmap cells, pay n and quartiles (from exact pay), language counts, 2025 AI counts, AI use by experience, trust by frequency; and checks that each 2023/2024 trusting-user count is a whole number;
+- from the raw 2025 file, recomputes the scene 3 pens and the scene 4 pens for each country, prints the pay axis limits and counts above them, checks the 1,517 printed rows field by field and the `row_len` of all 49,191 rows, and re-selects all 2,142 nearest rows by the rule above.
+
+It does not reproduce the 26 individual "other" roles of `role_share_2025.csv` (only their sum), `languages_wanted_by_experience_2025.csv` (Java and C# are not coded) or `story_cards_2025.csv`. The page recomputes the scene 3 and scene 6 base counts on load and compares them with the aggregate tables.
+
+## Privacy
+
+The page prints real respondents' rows verbatim from the public survey file (ODbL), with their ResponseId and no added names. The reader's answers stay in the page's memory: nothing is stored or sent, and reloading the page forgets them (the `?role=&years=&country=` parameters exist for screenshots and are never written by the page).
+
+## Replaced and removed
+
+| Prototype 1 part | Fate |
+| --- | --- |
+| The inbox / recruiter opening | replaced by the file (scene 0) |
+| The card fan (Alex plus five cards from a pool of 100) and `?seed=` | replaced by the questions and the nearest row; `story_cards_2025.csv` and the card code stay unused on this branch |
+| One dot per 100 respondents ("Who's in the room?") | replaced by one dot per respondent; README and PROVENANCE text on the crowd to be updated |
+| Role bars (Chapter 1) | scene 2 stacks |
+| Heatmap and peer locator (Chapter 2) | scene 3 towers |
+| Pay chart and country chips (Chapter 3) | scene 4, one country at a time |
+| Language dumbbell (Chapter 4) | scene 5 overlay chart, reordered (G5) |
+| AI lines (Chapter 5) | scene 6 buildings |
+| AI use by experience, 1–5 vs. 6+, with its 95%-interval caption rule | kept as a tooltip and a roadmap panel in scene 6; the caption rule is unchanged |
+| "The aha" roadmap (S11) | replaced by the reader's row and its roadmap stops |
+| "See where you are", two pages (issue #6) | absorbed: the reader's dot stands in every chapter |
+| `?country=` | kept: sets the switch |
+
+## Acceptance
+
+### Milestone 1 (style frames)
+
+1. These stills render from real data with no console errors: `next.html?t=37&role=0&years=2&country=1` (scene 3, with the reader and nearest row #336), `?t=49&role=0&years=2&country=2` (scene 4, United States, with all pens) and `?t=62&role=0&years=2&country=1` (scene 6, three buildings and annexes). Without the reader parameters, a still past the questions uses those defaults. The owner approves them.
+2. Scenes 0–1 play by scrolling: file → lines → 49,191 dots → caption with the core message → the questions → the reader's dot drops in and the nearest row is ringed. The counter reads "2025: 49,191".
+3. Frame interval, measured with `requestAnimationFrame` timestamps while scrolling through the transition into scene 6 (203,813 dots: 89,184 + 65,437 + 49,191 + the reader), has a 95th percentile no higher than one refresh interval of the display, on the owner's laptop (NVIDIA GeForce RTX 4060 Laptop GPU, Chromium 156, device pixel ratio 2, window 1920×1080). A low-end target (integrated GPU, 1366×768, ratio 1) is recorded as unverified.
+4. A wheel notch moves story time over at least 6 frames (no single frame advances more than half the notch); pressing End reaches the last moment of `next.html` within one second.
+5. Every `data/*.csv` request returns 200 and the on-load count check passes.
+6. The token list with a reason for each is at the top of the stylesheet.
+7. `python scripts/build_data.py` leaves every existing CSV byte-identical, and `python scripts/check_people.py` ends with "No differences."
+
+### Milestone 2 (the full story)
+
+1. Scenes 2, 5 and 7 render; in scenes 2–6 and in every scope, base + pens = 49,191 (checked on load).
+2. Scene 5 shows the four steps in order; the "fewer want than use" set is every language whose want share is below its used share in that scope (with the 2025 data: Python, SQL, HTML/CSS, JavaScript, TypeScript, Bash/Shell in every scope), and Rust and Go are the only languages wanted more than used.
+3. Every aggregate mark shows a tooltip with value and n on hover and on keyboard focus, in all six scopes, matching `data/*.csv`.
+4. Each cell of the reader's row opens its panel; panel numbers match `data/*.csv`.
+5. The switch dims in place and packs in-scope dots to the base in scenes 2, 3, 5 and 6, moves people in scene 4, and shows the pending label when changed mid-flight; captions follow the PROVENANCE scope rules in all six scopes.
+6. Inline questions write their answers or `NA` into the reader's row and move the reader's dot.
+7. The wheel criterion of milestone 1 holds in every scene; a trackpad gives no jumps either.
+8. `prefers-reduced-motion` replaces flights with cross-fades.
+9. Without WebGL2, or when a data file fails to load or the count check fails, a text-and-numbers version of the story appears instead of the dots; a screen reader can read it.
+10. No colour or token carries two meanings (checked against the token table).
+11. The process book entry gives the reason for each design choice, with before/after screenshots.
+
+### Traceability
+
+| Problem | Goal | Where | Checked by |
+| --- | --- | --- | --- |
+| hidden exclusions | G1 | Scenes, Data | M1-1, M1-5, M1-7, M2-1 |
+| P1 | G2 | Visual system, Chapter heads | M1-6, M2-10 |
+| P2 | G3 | Frame, scene 1 caption, scene 7 | M1-2, M2-1 |
+| P3 | G4 | Interaction, Country switch | M2-3, M2-4, M2-5, M2-6 |
+| P4 | G5 | Scene 5 | M2-2 |
+| P5 | G6 | Architecture (`story.js`) | M1-4, M2-7 |
+| P6 | G2 | stylesheet tokens, process book | M1-6, M2-11 |
+
+## Risks and mitigations
+
+| Risk | Mitigation |
+| --- | --- |
+| 203,813 dots on a weak GPU (the TA's machine, a classroom projector) | Older crowds are drawn only in scene 6. If frames drop, the canvas resolution is lowered and that is reported against M1-3; the dot count is never lowered. |
+| No deadline; two milestones may not fit before the course dates | The owner sets a go/no-go date for milestone 2 after seeing milestone 1. |
+| The team may not adopt the redesign | Milestone 1 is shown to the team before more work. Independently, fix P4 and P5 on the team page with two small PRs now. |
+| A hand-written WebGL2 engine is harder for teammates to maintain | One program, about 200 lines, commented; the layouts are plain D3 code; the architecture above is the map. |
+| Question wording must be verbatim; the 2025 schema is not in `data/raw/` | Until checked against the official archive, a chapter head shows the column name only. |
+| System fonts differ by platform | Text is measured at runtime; screenshots are checked on Windows; macOS is unchecked. |
+| The canvas is invisible to screen readers until milestone 2 | M2-9 adds the text version; milestone 1 is a preview only. |
+| A stale cached data file next to rebuilt tables | The on-load count check refuses to draw the dots. |
+
+## Detailed Implementation Plan
+
+### Environment
+
+- Python: the repository's `.venv` (Python 3.12 with pandas and numpy; `AGENTS.md` says how to rebuild it).
+- Raw files: `data/raw/results_{2023,2024,2025}.csv`, present on the owner's machine. On a fresh clone `python scripts/download_raw.py` fetches them (about 460 MB, checked by SHA-256); ask the owner first.
+- Local server: `.venv/Scripts/python -m http.server 8000` (or the uncommitted `story-page` entry in `.claude/launch.json`, which runs the same command). The new page is `http://localhost:8000/next.html`.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `scripts/build_data.py` | adds `people_2025`, `nearest_2025`, `file_rows_2025`; existing outputs byte-identical |
+| `scripts/check_people.py` | new; the checks under Data |
+| `data/PROVENANCE.md`, `README.md` | the new tables, codes, the nearest-row rule, pen counts, axis limits; the crowd text |
+| `next.html` | the new page during milestone 1; becomes `index.html` when milestone 1 is accepted |
+| `js/people.js` | loads the tables; runs the on-load count check |
+| `js/layouts.js` | each scene's position, style and delay for every dot |
+| `js/gl.js` | the WebGL2 program and the shared camera |
+| `js/story.js` | built from Prototype 1's timeline code (`HOLDS`, the scroll-to-time map, `?t=`, stage scaling); story time follows the scroll with a speed limit that grows with the gap, so a notch plays over several frames and a long jump arrives within a second; beats and presenter keys; the reader parameters; the overlay |
+| `js/data.js`, `js/vendor/d3.v7.9.0.min.js` | unchanged; `data.js` stays for the current page |
+
+### Steps (milestone 1)
+
+| Step | Work | State (2026-11-27) |
+| --- | --- | --- |
+| 1 | Data tables in `build_data.py`; `check_people.py`; PROVENANCE and README | tables and checker done and run; PROVENANCE and README not updated |
+| 2 | Engine: dots on the scaled stage, transitions, shared camera | working in `next.html` |
+| 3 | Story clock, gate, presenter keys | working; wheel `deltaY` not yet measured with a real mouse |
+| 4 | Scenes 0–1 | working |
+| 5 | Questions, reader dot, nearest row ring and card | working |
+| 6 | Stills: scenes 3, 4, 6 with labels and pens | rendering; under review with the owner |
+| 7 | Tokens and reasons at the top of the stylesheet | written |
+
+### Verification
+
+- Data (2026-11-27): `python scripts/build_data.py` exit 0; `git diff --stat data/` empty for the existing tables, `git status --short data/` lists the three new files; `python scripts/check_people.py`: 192 role-share rows, 240 heatmap cells, 25 pay bands, 48 language rows, 18 AI rows, 12 AI-by-experience rows, 25 trust rows, 4 tower pens, 30 pay pens, 1,517 printed rows, 2,142 nearest rows, 49,191 row lengths, "No differences."
+- Page: the three stills; scenes 0–1 scrolled with a mouse wheel, logging `deltaY` per notch; End key; console clean; network all 200; count check message in the console; frame intervals over the transition into scene 6.
+
+### Recovery
+
+Branch `redesign/49191` in the fork (git remote `fork`). The previous page is `index.html` on this branch until it is replaced, and on `feat/6-see-where-you-are`. Data: `python scripts/build_data.py`, then `python scripts/check_people.py`.

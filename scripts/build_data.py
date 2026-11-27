@@ -305,10 +305,129 @@ def story_cards():
     return df
 
 
+# ---------------------------------------------------------------- 10. one row per respondent (2025)
+# The redesign draws one dot per 2025 respondent. Codes are small integers so the file stays small; an empty cell
+# is a missing answer, as in the raw file. Every printed number still comes from the tables above.
+PEOPLE_ROLES = list(ROLE_MAP) + ["Student"]      # role 0-4: the five heatmap roles, 5: Student, 6: any other role
+PEOPLE_COUNTRIES = list(COUNTRIES)               # country 1-5 in COUNTRIES order, 6: any other country
+AI_CODES = {"Yes, I use AI tools daily": 1, "Yes, I use AI tools weekly": 2,
+            "Yes, I use AI tools monthly or infrequently": 3,
+            "No, but I plan to soon": 4, "No, and I don't plan to": 5}
+TRUST_CODES = {"Highly distrust": 1, "Somewhat distrust": 2, "Neither trust nor distrust": 3,
+               "Somewhat trust": 4, "Highly trust": 5}
+# The columns of the reader's row on the page (the three opening questions and the two inline ones).
+ROW_COLUMNS = ["ResponseId", "DevType", "WorkExp", "Country", "LanguageWantToWorkWith", "AISelect", "AIAcc"]
+FILE_HEAD, FILE_TAIL = 40, 8        # rows printed at the start and the end of the story
+MAX_YEARS = 50                      # the reader's years answer runs from 0 (none yet) to 50
+
+
+def _code(series, mapping, other=None):
+    """Answers -> codes; answers not in `mapping` get `other`; missing answers stay missing."""
+    out = series.map(mapping)
+    if other is not None:
+        out = out.where(series.isna() | out.notna(), other)
+    return out.astype("Int64")
+
+
+def _role_code(s):
+    return _code(s, {r: i for i, r in enumerate(PEOPLE_ROLES)}, other=len(PEOPLE_ROLES))
+
+
+def _country_code(s):
+    return _code(s, {c: i for i, c in enumerate(PEOPLE_COUNTRIES, start=1)}, other=len(PEOPLE_COUNTRIES) + 1)
+
+
+def _lang_bits(s):
+    """Bitmask over LANGS (bit i = LANGS[i]); a skipped question stays missing; 0 = answered, none of the eight."""
+    return s.map(lambda v: sum(1 << i for i, l in enumerate(LANGS) if l in set(v.split(";"))),
+                 na_action="ignore").astype("Int64")
+
+
+def _row_text(d):
+    """Each row as the page prints it: ROW_COLUMNS as CSV, missing answers written NA."""
+    w = work_years(d.WorkExp).map(lambda v: "NA" if pd.isna(v) else str(int(v)))
+    cells = d[ROW_COLUMNS].astype(object).where(d[ROW_COLUMNS].notna(), "NA").assign(WorkExp=w)
+    q = lambda v: '"' + v.replace('"', '""') + '"' if any(ch in v for ch in ',"\n') else v
+    return cells.apply(lambda r: ",".join(q(str(v)) for v in r), axis=1)
+
+
+def people_2025():
+    d = load(YEAR, ["MainBranch", "ConvertedCompYearly", "LanguageHaveWorkedWith"] + ROW_COLUMNS).sort_values("ResponseId")
+    df = pd.DataFrame({
+        "id": d.ResponseId.astype(int),
+        "role": _role_code(d.DevType),
+        "exp": work_years(d.WorkExp).astype("Int64"),
+        "country": _country_code(d.Country),
+        "pro": (d.MainBranch == PRO).astype(int),
+        "pay": d.ConvertedCompYearly.where(d.ConvertedCompYearly > 0).round().astype("Int64"),
+        "used": _lang_bits(d.LanguageHaveWorkedWith),
+        "want": _lang_bits(d.LanguageWantToWorkWith),
+        "ai": _code(d.AISelect, AI_CODES),
+        "trust": _code(d.AIAcc, TRUST_CODES),
+        "row_len": _row_text(d).str.len(),        # length of the printed row: the length of its grey line
+    })
+    assert df.ai.notna().sum() == d.AISelect.notna().sum() and df.trust.notna().sum() == d.AIAcc.notna().sum()
+    assert (df.id.to_numpy() == np.arange(1, len(df) + 1)).all()
+    df.to_csv(OUT / "people_2025.csv", index=False)
+    return df
+
+
+# ---------------------------------------------------------------- 11. the reader's nearest row (2025)
+def nearest_2025():
+    """For every combination of the reader's answers (role code 0-6, country code 1-6, years 0-MAX_YEARS), one real
+    2025 respondent with the same role code and the same country code (6 = any country outside the five):
+      years >= 1: the closest WorkExp among those who gave one;
+      years = 0 : someone who left WorkExp blank (the question says to leave 0 years blank), preferring people who
+                  are not developers by profession, because a blank can also be a skipped answer;
+    lowest ResponseId on a tie. When that group is empty the rule falls back to the closest WorkExp, a blank counting
+    as 0. If nobody has that role and country, the country condition is dropped (match = 1). People who gave no role
+    or no country are never picked."""
+    d = load(YEAR, ["MainBranch"] + ROW_COLUMNS).sort_values("ResponseId").copy()
+    d["role"] = _role_code(d.DevType)
+    d["country_c"] = _country_code(d.Country)
+    d["exp"] = work_years(d.WorkExp)
+    d = d.dropna(subset=["role", "country_c"])
+    rows = []
+    for role in range(len(PEOPLE_ROLES) + 1):
+        by_role = d[d.role == role]
+        for country in range(1, len(PEOPLE_COUNTRIES) + 2):
+            pool, match = by_role[by_role.country_c == country], 0
+            if pool.empty:
+                pool, match = by_role, 1
+            known, blank = pool[pool.exp.notna()], pool[pool.exp.isna()]
+            for years in range(MAX_YEARS + 1):
+                if years == 0 and len(blank):
+                    learners = blank[blank.MainBranch != PRO]
+                    pick = (learners if len(learners) else blank).iloc[0]
+                elif years >= 1 and len(known):
+                    gap = (known.exp - years).abs()
+                    pick = known.loc[gap[gap == gap.min()].index].iloc[0]
+                else:
+                    gap = (pool.exp.fillna(0) - years).abs()
+                    pick = pool.loc[gap[gap == gap.min()].index].iloc[0]
+                rows.append(dict(answer_role=role, answer_country=country, answer_years=years, match=match,
+                                 response_id=int(pick.ResponseId)))
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "nearest_2025.csv", index=False)
+    return df
+
+
+# ---------------------------------------------------------------- 12. rows printed verbatim (2025)
+def file_rows_2025(nearest_ids):
+    """Every 2025 row the page prints verbatim, in ROW_COLUMNS: the first FILE_HEAD and last FILE_TAIL rows of the
+    file (shown at the start and the end) and every respondent nearest_2025() can pick. Missing answers: NA."""
+    d = load(YEAR, ROW_COLUMNS)[ROW_COLUMNS].sort_values("ResponseId")
+    keep = set(d.ResponseId.head(FILE_HEAD)) | set(d.ResponseId.tail(FILE_TAIL)) | set(nearest_ids)
+    df = d[d.ResponseId.isin(keep)].copy()
+    df["WorkExp"] = work_years(df.WorkExp).astype("Int64")
+    df.to_csv(OUT / "file_rows_2025.csv", index=False, na_rep="NA")
+    return df
+
+
 if __name__ == "__main__":
     pd.set_option("display.width", 200)
     for fn in [role_shares, heatmap, pay, languages, ai_trends, ai_by_experience, trust_by_frequency,
-               languages_by_experience, story_cards]:
+               languages_by_experience, story_cards, people_2025, nearest_2025]:
         df = fn()
         print(f"\n== {fn.__name__}: {len(df)} rows")
         if fn is role_shares:
@@ -316,5 +435,12 @@ if __name__ == "__main__":
         elif fn is heatmap:
             top = df[df.country == ALL_COUNTRIES]
             print(top.pivot(index="role", columns="band", values="pct")[[b[2] for b in BANDS]].round(0).to_string())
+        elif fn is people_2025:
+            print(df.notna().sum().to_string())
+        elif fn is nearest_2025:
+            print(df.match.value_counts().sort_index().to_string(), f"\n{df.response_id.nunique()} distinct people")
+            nearest = df
         else:
             print(df.round(1).to_string(index=False))
+    rows = file_rows_2025(nearest.response_id)
+    print(f"\n== file_rows_2025: {len(rows)} rows")

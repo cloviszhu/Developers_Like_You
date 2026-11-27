@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developers Like You</title>
+<style>
+/* ------------------------------------------------------------------------------------------------
+   Tokens. One meaning each, across the whole story. The idea they come from: the 2025 survey is a
+   file of 49,191 rows, each row is a person, and the reader is one more row.
+
+   ground    #ffffff  the sheet. A spreadsheet is white; so is the page. No tint: the data has no mood.
+   ink       #15171c  a person in the current chart's base. Every respondent looks the same.
+   na        #9aa0a8  this field is empty in the person's row: a mid grey, the colour the file's NA is set in.
+   dim       ink at 13%  outside the current base or the chosen country. Still there, still counted; much
+                       lighter than na, so the two greys stay apart.
+   you       #ffd21f  the reader. Highlighter yellow: the row you marked in the file. Used for nothing else.
+   nearest   an ink ring (white at night) with the row number: a real person, so no highlighter.
+   night     #070a12  scene 6 only. The ground goes dark so that light can mean "uses AI tools".
+   lit       #8fc4ff  uses AI tools: a screen's light.
+   warm      #ffa64d  uses AI tools and trusts the output: a warmer light, the same lamp turned up.
+   dark      #222b3d  answered, does not use AI tools: a window with no light.
+   night-na  #5d6472  skipped the question, at night: grey, as by day.
+
+   Type. Two layers, both from where the data lived:
+   --mono    the reader's own system monospace: the face their editor shows this CSV in.
+   --ui      the reader's own system UI face: the face of the survey form.
+   No web fonts. Hierarchy from size, weight and space. Numbers in tabular figures.
+   ------------------------------------------------------------------------------------------------ */
+:root {
+  --ground: #ffffff; --ink: #15171c; --na: #9aa0a8; --you: #ffd21f;
+  --night: #070a12; --night-ink: #e8ecf3; --lit: #8fc4ff; --warm: #ffa64d; --dark: #222b3d; --night-na: #5d6472;
+  --mute: #5b616b; --rule: #e4e6ea;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+html { scrollbar-width: thin; }
+body { margin: 0; background: var(--ground); font-family: var(--ui); }
+#nightbg { position: fixed; inset: 0; background: var(--night); opacity: 0; will-change: opacity; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; color: var(--ink);
+  pointer-events: none; opacity: 0; transition: opacity .4s; font-variant-numeric: tabular-nums; }
+body.ready #stage { opacity: 1; }
+#stage.dark { color: var(--night-ink); }
+#stage .cap, #ann text, #counter { transition: color .5s, fill .5s; }
+#space { width: 1px; }
+.hit { pointer-events: auto; }
+
+/* the file */
+#tab { position: absolute; left: 0; top: 0; height: 44px; width: 1920px; border-bottom: 1px solid var(--rule);
+  font: 15px/44px var(--mono); color: var(--mute); padding-left: 75px; box-sizing: border-box; background: rgba(255,255,255,.92); }
+#tab b { color: var(--ink); font-weight: 600; margin-right: 18px; }
+#file { position: absolute; left: 0; top: 0; }
+#file .fl { position: absolute; left: 0; top: 0; white-space: pre; font-family: var(--mono); color: var(--ink); }
+#file .fl.head { color: var(--mute); }
+
+/* counter */
+#counter { position: absolute; right: 80px; top: 64px; font: 15px/20px var(--mono); color: var(--mute); text-align: right; }
+#counter b { display: block; font: 600 30px/36px var(--mono); color: inherit; letter-spacing: -.01em; }
+.dark #counter { color: #9aa3b2; }
+
+/* captions */
+.cap { position: absolute; left: 80px; top: 62px; width: 1240px; opacity: 0; }
+.cap h1, .cap h2 { margin: 0; font-weight: 600; letter-spacing: -.02em; }
+.cap h1 { font-size: 56px; line-height: 62px; max-width: 1180px; }
+.cap h2 { font-size: 36px; line-height: 44px; }
+.cap p { margin: 10px 0 0; font-size: 20px; line-height: 28px; color: var(--mute); max-width: 1000px; }
+.dark .cap p { color: #a8b0bd; }
+.cap .col { display: inline-block; font: 500 16px/26px var(--mono); padding: 0 9px; border: 1px solid currentColor; margin-bottom: 12px; }
+.cap.low { top: auto; bottom: 0; left: 0; width: 1920px; box-sizing: border-box; padding: 34px 80px 64px; background: var(--ground);
+  border-top: 1px solid var(--rule); }
+
+/* questions */
+#q { position: absolute; left: 50%; top: 150px; width: 1180px; margin-left: -590px; background: #fff; border: 1px solid var(--ink);
+  padding: 34px 44px 30px; box-sizing: border-box; display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px 56px; opacity: 0; }
+#q h3 { grid-column: 1 / -1; margin: 0 0 8px; font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: -.01em; }
+#q fieldset { border: 0; margin: 0; padding: 0; }
+#q legend { font: 500 15px/20px var(--mono); color: var(--mute); padding: 0; margin-bottom: 10px; }
+#q .opt { display: flex; align-items: center; gap: 12px; font-size: 21px; line-height: 38px; cursor: pointer; }
+#q input[type=radio] { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
+#q .yrs { margin-top: 26px; }
+#q input[type=range] { width: 100%; accent-color: var(--ink); }
+#q output { font: 600 24px/34px var(--mono); }
+#q .note { font-size: 16px; line-height: 22px; color: var(--mute); margin: 6px 0 0; }
+#q button { grid-column: 1 / -1; justify-self: start; margin-top: 16px; font: 600 20px/20px var(--mono); padding: 16px 26px;
+  background: var(--you); color: var(--ink); border: 1px solid var(--ink); cursor: pointer; }
+#q button:focus-visible, #q input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+#gate { position: absolute; left: 0; width: 1920px; top: 1000px; text-align: center; font: 16px var(--mono); color: var(--mute); transition: opacity .3s; }
+
+/* annotations (SVG) */
+#ann { position: absolute; left: 0; top: 0; overflow: visible; }
+#ann text { fill: currentColor; }
+#ann .axis { font: 15px var(--mono); fill: var(--mute); }
+#ann .axis.head { font-weight: 600; }
+#ann .label { font: 500 19px var(--ui); }
+#ann .val { font: 600 16px var(--mono); }
+#ann .pen { font: 14px var(--mono); fill: var(--mute); }
+#ann .ground { stroke: var(--ink); stroke-width: 1.5; }
+#ann .grid { stroke: var(--rule); stroke-width: 1; }
+#ann .iqr { fill: var(--ink); opacity: .07; }
+#ann .iqr.thin { opacity: .03; }
+#ann .tread { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+#ann .year { font: 600 34px var(--mono); }
+#ann .val.lit { fill: var(--lit); } #ann .val.warm { fill: var(--warm); }
+#ann .key.k0 { fill: var(--warm); } #ann .key.k1 { fill: var(--lit); } #ann .key.k2, #ann .key.k4 { fill: #8d94a1; } #ann .key.k3 { fill: #6f7b93; }
+.dark #ann .axis { fill: #8a93a3; }
+#ann .mark circle { fill: none; stroke-width: 2.5; }
+#ann .mark circle.halo { stroke: var(--ground) !important; stroke-width: 7 !important; }
+.dark #ann .mark circle.halo { stroke: var(--night) !important; }
+#ann .mark.you circle { stroke: var(--ink); }
+#ann .mark.near circle { stroke: var(--ink); stroke-width: 2; }
+.dark #ann .mark.near circle { stroke: #fff; }
+#ann .mark text { font: 600 16px var(--mono); paint-order: stroke; stroke: var(--ground); stroke-width: 4px; }
+.dark #ann .mark text { stroke: var(--night); }
+.dark #ann .mark.you circle { stroke: var(--you); }
+
+/* the nearest-row card */
+#nearcard { position: absolute; left: 1364px; top: 262px; width: 476px; opacity: 0; background: var(--ground); border: 1px solid var(--ink);
+  padding: 18px 20px 16px; box-sizing: border-box; }
+#nearcard .k { font: 600 15px var(--mono); margin-bottom: 10px; }
+#nearcard .k::before { content: ""; display: inline-block; width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; margin-right: 10px; vertical-align: -1px; }
+#nearcard table { border-collapse: collapse; width: 100%; font: 14px/19px var(--mono); }
+#nearcard th, #nearcard td { border-top: 1px solid var(--rule); padding: 5px 0; text-align: left; vertical-align: top; }
+#nearcard th { color: var(--mute); font-weight: 400; width: 196px; }
+#nearcard td { word-break: break-word; }
+#nearcard p { margin: 12px 0 0; font-size: 15px; line-height: 21px; color: var(--mute); }
+#ann .lead { fill: none; stroke: var(--ink); stroke-width: 1; }
+#ann .in { font: 13px var(--mono); fill: #fff; opacity: .75; }
+#ann .in.peak { font-weight: 700; opacity: 1; }
+#ann .tick { stroke: var(--mute); stroke-width: 1; }
+
+/* the reader's row */
+#row { position: absolute; left: 0; bottom: 0; width: 1920px; opacity: 0; }
+#row table { border-collapse: collapse; margin: 0 auto 26px; font: 15px/20px var(--mono); }
+#row th, #row td { border: 1px solid var(--rule); padding: 5px 12px; text-align: left; white-space: nowrap; }
+#row th { color: var(--mute); font-weight: 400; }
+#row td:first-child { background: var(--you); }
+#row .sel { outline: 2px solid var(--ink); outline-offset: -1px; }
+.dark #row th, .dark #row td { border-color: #283041; }
+.dark #row td:first-child { color: var(--ink); }
+.dark #row .sel { outline-color: var(--you); }
+
+#notice { position: fixed; left: 24px; right: 24px; bottom: 24px; padding: 16px 20px; background: var(--ink); color: #fff; font: 16px/1.5 var(--ui); z-index: 10; }
+#notice code { font-family: var(--mono); }
+</style>
+</head>
+<body>
+<div id="nightbg"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="stage">
+  <div id="tab"><b>survey_results_2025.csv</b>49,191 rows · Stack Overflow Developer Survey 2025 · showing 7 of 172 columns</div>
+  <div id="file" aria-hidden="true"></div>
+  <svg id="ann" width="1920" height="1080"></svg>
+
+  <div class="cap low" id="cap-file"><h2>49,191 developers answered the 2025 Stack Overflow Developer Survey.</h2><p>This is what their answers look like before anyone draws a chart: a file, one row per person.</p></div>
+  <div class="cap low" id="cap-rows"><h2>Every row is somebody.</h2><p>All 49,191 of them, in the order they answered.</p></div>
+  <div class="cap" id="cap-dots"><h2>One dot per person.</h2><p>Not one dot per hundred. Every chart that follows moves these same dots, and anyone a chart leaves out stays on screen, counted.</p></div>
+  <div class="cap" id="cap-goal"><h1>Before you plan a career, look at the people already where you’re going.</h1><p>Answer three questions and you become row 49,192.</p></div>
+  <div class="cap" id="cap-you"><h2>You are row 49,192.</h2><p>Your dot sits on the rim, where the next row of the file would go.</p></div>
+  <div class="cap" id="cap-tow"><div class="col">WorkExp</div><h2>Each role is a building. People stand on the floor of their years.</h2><p>A building holds many people at different stages, not one person climbing it. Everyone the chart leaves out stands below, counted by reason.</p></div>
+  <div class="cap" id="cap-pay"><div class="col">ConvertedCompYearly</div><h2 id="pay-h">Pay by years of work</h2><p id="pay-p"></p></div>
+  <div class="cap" id="cap-night"><div class="col">AISelect · AIAcc</div><h2>Three years, three crowds, lights on.</h2><p>A lit dot uses AI tools; a warm one also trusts what they produce. Each year is a different set of people, at true size. The grey annex holds those who skipped the question: 31.5% in 2025. Counted as non-users, 2025 use would be 53.8%.</p></div>
+
+  <form id="q" autocomplete="off">
+    <h3>Three questions. Your answers stay in this browser.</h3>
+    <fieldset><legend>DevType · what do you do, or want to do?</legend><div class="roles"></div></fieldset>
+    <div>
+      <fieldset><legend>Country · where do you work?</legend><div class="countries"></div></fieldset>
+      <fieldset class="yrs"><legend>WorkExp · years of professional work</legend>
+        <output></output>
+        <input type="range" name="years" min="0" max="50" value="2" aria-label="Years of professional work">
+        <p class="note">The survey asked people with 0 years to leave this blank. So did 6,298 respondents.</p>
+      </fieldset>
+    </div>
+    <button type="submit">Add my row</button>
+  </form>
+  <div id="gate" style="opacity:0">Answer the three questions to continue</div>
+
+  <div id="counter"><b>49,191</b>people in 2025, one dot each</div>
+  <div id="nearcard"></div>
+  <div id="row"></div>
+</div>
+<div id="space"></div>
+<div id="notice" hidden></div>
+<script src="js/vendor/d3.v7.9.0.min.js"></script>
+<script type="module" src="js/story.js"></script>
+</body>
+</html>
