@@ -233,12 +233,13 @@ function penLabels(g, pens) {
   pens.forEach(p => {
     if (!p.n) return;
     const text = `${p.label} · ${fmt(p.n)}`, w = text.length * 8.5;
+    const x = Math.min(p.x, 1880 - w);                // near the right edge, the label shifts left
     let line = 0;
-    while (ends[line] !== undefined && p.x < ends[line] + 14) line++;
-    ends[line] = p.x + w;
+    while (ends[line] !== undefined && x < ends[line] + 14) line++;
+    ends[line] = x + w;
     const y = p.y - 9 - line * 18;
-    svg('text', { x: p.x, y, class: 'pen' + (p.na ? ' na' : '') }, g).textContent = text;
-    if (line) svg('line', { x1: p.x, x2: p.x, y1: y + 4, y2: p.y - 3, class: 'tick' }, g);
+    svg('text', { x, y, class: 'pen' + (p.na ? ' na' : '') }, g).textContent = text;
+    if (line || x !== p.x) svg('line', { x1: p.x + 1, x2: p.x + 1, y1: y + 4, y2: p.y - 3, class: 'tick' }, g);
   });
 }
 
