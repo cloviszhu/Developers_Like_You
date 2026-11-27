@@ -173,7 +173,7 @@ function buildQuestions() {
     const f = new FormData(q);
     setReader({ role: +f.get('role'), years: +f.get('years'), country: +f.get('country') });
     q.querySelector('button').blur();
-    scrollTo({ top: scrollAtTime(T.youA + .05) });
+    scrollTo({ top: scrollAtTime(T.youB) });          // the story clock plays the drop-in on its way there
   });
 }
 
