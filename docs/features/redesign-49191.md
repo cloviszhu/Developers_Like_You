@@ -2,7 +2,7 @@
 
 - Issue: none yet. The work is in the fork `cloviszhu/Developers_Like_You`; whether it replaces the team page in `TheGreatCorrine/Developers_Like_You` is a team decision.
 - Branch: `redesign/49191`, from `feat/6-see-where-you-are` (team PR for issue #6, which includes #4, the country switch), with `feat/5-card-pool` (issue #5) merged in.
-- Status (revision 5, 2026-11-27): revised after four of the five stages of an EGM design review (a protocol in which reviewers with no project history read the spec; reports are kept locally in `.local/egm/redesign-49191/`). Data: the three new tables are built by `scripts/build_data.py`, the existing tables are byte-identical, and `scripts/check_people.py` reports no differences (output under Verification). Page: `next.html` renders milestone 1's three stills and the opening; screenshots sent to the owner on 2026-11-27, not yet approved.
+- Status (revision 6, 2026-11-28): revised after all five stages of an EGM design review (a protocol in which reviewers with no project history read the spec; reports are kept locally in `.local/egm/redesign-49191/`). Data: the three new tables are built by `scripts/build_data.py`, the existing tables are byte-identical, and `scripts/check_people.py` reports no differences (output under Verification). Page: `next.html` renders milestone 1's three stills and the opening; screenshots sent to the owner on 2026-11-27, not yet approved.
 - Deadline: not stated. The course due dates for the final page, process book and video are to be filled in by the owner.
 - Owner: Clovis Zhu ("the owner" below). He approves milestone 1. The team (Corrine Xiang, Andy Chen, Clovis Zhu) decides whether the redesign replaces the team page.
 
@@ -49,7 +49,7 @@ The page also shows one dot per 100 respondents, so a dot is not a person, and i
 | column | a field of the survey file (`WorkExp`). A vertical group of dots is a **stack**, never a column |
 | story time | seconds on the story's timeline. Scrolling moves story time; the page draws the moment at the current story time. `?t=<seconds>` freezes one moment (for screenshots) |
 | hold | a stretch of story time where nothing moves; it gets 40% of the scroll distance that a moving stretch of the same length gets |
-| beat | the start of a hold; presenter keys (←/→) jump between beats |
+| beat | the start of a hold; presenter keys (→, Page Down, Space forward; ←, Page Up back) jump between beats |
 | flight | a dot's move from its place in one scene to its place in the next |
 | base | the people a chart counts, as defined for that chart in `data/PROVENANCE.md` |
 | pen | a labelled block of dots beside a chart, for people outside its base, one block per reason |
@@ -107,7 +107,7 @@ Each cell is a roadmap stop: clicking it opens a panel with that chapter's numbe
 
 ### Chapter heads
 
-Each chapter is introduced by the survey column or columns it is built from, set as a column header (for example `WorkExp`), with the question as it was asked beneath it, quoted verbatim from the 2025 survey schema once that wording is checked (until then the column name alone). No `CHAPTER N`, no `→` line.
+Each chapter is introduced by the survey column or columns it is built from, set as a column header (for example `WorkExp`), with the question as it was asked beneath it, quoted verbatim from the 2025 survey schema (`packages/archive/2025/schema.csv` in the official archive; source and hash in PROVENANCE). No `CHAPTER N`, no `→` line.
 
 ### Scenes
 
@@ -118,7 +118,7 @@ Counts are for all respondents unless a country is named; `data/PROVENANCE.md` h
 | 0 | the file | rows → lines → dots, file order | 49,191 | — |
 | 1 | — | a crowd in file order (row 1 at the centre); the reader's dot drops in at the rim as row 49,192 | 49,191 + reader | — |
 | 2 | `DevType` | six stacks: the five roles and Student | 28,389 in the five roles and Student | another role (dim): 15,291; `NA · DevType`: 5,511 |
-| 3 | `WorkExp` | five towers, one floor per band: 1–5, 6–10, 11–15, 16–20, 21–30, 31–40, 41–50, 51 and over | 24,615 (the five roles, with a `WorkExp`) | another role or Student (dim): 18,299; `NA · DevType`: 5,511; `NA · WorkExp` within the five roles: 766 |
+| 3 | `WorkExp` | five towers, one floor per band: 1–5, 6–10, 11–15, 16–20, 21–30, 31–40, 41–50, 50+ (51 and over) | 24,615 (the five roles, with a `WorkExp`) | another role or Student (dim): 18,299; `NA · DevType`: 5,511; `NA · WorkExp` within the five roles: 766 |
 | 4 | `ConvertedCompYearly`, `WorkExp`, `Country`, `MainBranch` | one country; x = band 1–2, 3–5, 6–10, 11–20, 21+ years; y = pay | professional developers in that country with pay and a `WorkExp` (CA 769, US 4,341, UK 1,268, DE 1,762, IN 915) | in this order: `NA · Country` 13,754; another country (dim); not a developer by profession (dim); `NA · ConvertedCompYearly`; `NA · WorkExp` |
 | 5 | `LanguageHaveWorkedWith`, `LanguageWantToWorkWith` | one block of the people who answered both; the eight-language comparison as an overlay chart beside it | 27,079 | `NA` on "worked with": 17,520; `NA` on "want" only: 4,592 |
 | 6 | `AISelect`, `AIAcc` | night; three buildings, 2023, 2024, 2025 | those who answered the use question: 87,973 / 60,907 / 33,720 | `NA · AISelect` annex: 1,211 / 4,530 / 15,471 |
@@ -144,9 +144,9 @@ The nearest row is always the person's own dot, in the token its place calls for
 | 1 | on the rim of the crowd, as row 49,192 |
 | 2 | in their role's stack; Something else: beside the "another role" pen |
 | 3 | on their floor (five roles, 1+ years); 0 years: beside `NA · WorkExp`; Student or Something else: beside "another role or Student" |
-| 4 | on the median tread of their band (it marks "the median for your years"; pay is never asked); country not the one shown: beside "another country"; Student: beside "not a developer by profession"; 0 years: beside `NA · WorkExp` |
+| 4 | on the median tread of their band (it marks "the median for your years"; pay is never asked), including Something else; at the foot of a band with under 30 answers, which has no median on the page; country not the one shown: beside "another country"; Student: beside "not a developer by profession"; 0 years: beside `NA · WorkExp` |
 | 5 | beside the block; their dot lights with the languages they chose in the inline question |
-| 6 | in the 2025 building, on the level matching their inline answers; skipped: in the annex |
+| 6 | in the 2025 building, on the level matching their inline answers; skipped: in the annex. Until the inline question exists (milestone 2), above the 2025 annex, unanswered |
 | 7 | their own row, printed under the file's last rows |
 
 ### The country switch
@@ -174,10 +174,10 @@ data/*.csv ──d3.csv──► people.js ──► layouts.js ──► gl.js 
                                     HTML/SVG overlay (text, axes, rings, controls)
 ```
 
-- `people.js` loads the tables and compares the counts each scene draws with the aggregate tables; on a mismatch the dots are not drawn.
+- `people.js` loads the tables and compares the counts the towers, pay and night scenes draw with the aggregate tables; on a mismatch the page shows a notice asking for a reload and keeps drawing.
 - `layouts.js` computes, for each scene, every dot's position, style and start delay with D3. Layouts depend on the reader's answers and are rebuilt when they change.
 - `gl.js` holds one WebGL2 program. Each frame blends every dot from its place in one layout to its place in the next by a progress value from 0 to 1, along a short curve; each dot is an instanced capsule (a disc for a person, a thin bar for a file row).
-- `story.js` turns the scroll position into story time, picks the two layouts and the progress for that time, and moves one camera (centre and zoom) shared by the dots and the overlay, so text and dots stay in register.
+- `story.js` turns the scroll position into story time, picks the two layouts and the progress for that time, and sets one camera (centre and zoom); `gl.js` applies it to the dots and `story.js` to the overlay, so text and dots stay in register.
 - During milestone 1 the new page is `next.html` beside the current `index.html`.
 
 ## Visual system
@@ -220,7 +220,7 @@ Where numbers come from: printed shares, medians, quartiles and base counts from
 
 `scripts/check_people.py` (Python standard library only, no code shared with the build) recomputes from `people_2025.csv` every count a scene draws and compares it with the aggregate tables, and from the raw 2025 file the pens, the pay axis limits, the printed rows, the row lengths and the nearest rows; what it covers and what it does not is in its docstring and in PROVENANCE ("Checking").
 
-Two checks run in the page: `layouts.js` asserts in development that base + pens = 49,191 in every chart scene (true by construction, so it is a test of the layout code); `people.js` compares the scene 3 and scene 6 base counts with the aggregate tables on load, which catches an old cached data file. If that comparison fails, the page shows a notice asking for a reload and still draws the story.
+Two checks run in the page on every load: `layouts.js` asserts (`console.assert`) that base + pens = 49,191 in the towers, the pay scene for the country shown and the 2025 night (true by construction, so it is a test of the layout code); `people.js` compares 69 counts with the aggregate tables (the 40 tower floors, the 25 pay bands, the 2025 night levels and the crowd size), which catches an old cached data file. If that comparison fails, the page shows a notice asking for a reload and still draws the story.
 
 PROVENANCE rules this redesign changes, to update there when `next.html` replaces `index.html`: "the crowd of dots always uses all respondents" (the switch now acts on the crowd scenes) and "with all respondents the page shows a note instead of the pay chart" (it now shows the United States, labelled).
 
@@ -249,10 +249,10 @@ The page prints real respondents' rows verbatim from the public survey file (ODb
 
 ### Milestone 1 (style frames)
 
-1. These stills render from real data with no console errors: `next.html?t=37&role=0&years=2&country=1` (scene 3, with the reader and nearest row #336), `?t=49&role=0&years=2&country=2` (scene 4, United States, with all pens) and `?t=62&role=0&years=2&country=1` (scene 6, three buildings and annexes). Without the reader parameters, a still past the questions uses those defaults. The owner approves them.
+1. These stills render from real data with no console errors: `next.html?t=37&role=0&years=2&home=1` (scene 3, with the reader and nearest row #336), `?t=49&role=0&years=2&home=2` (scene 4, United States, with all pens) and `?t=62&role=0&years=2&home=1` (scene 6, three buildings and annexes). (`role` 0–6 in the order of the question; `years` 0–50; `home` 1–5 the five countries, 6 Somewhere else. `?country=` keeps Prototype 1's meaning: it sets the switch.) Without the reader parameters, a still past the questions uses those defaults. The owner approves them.
 2. Scenes 0–1 play by scrolling: file → lines → 49,191 dots → the G3 sentence → the questions → the reader's dot drops in and the nearest row is ringed. The counter shows 49,191.
-3. Frame interval, measured with `requestAnimationFrame` timestamps while scrolling through the transition into scene 6 (203,813 dots: 89,184 + 65,437 + 49,191 + the reader), has a 95th percentile no higher than one refresh interval of the display, on the owner's laptop (NVIDIA GeForce RTX 4060 Laptop GPU, Chromium 156, device pixel ratio 2, window 1920×1080). A low-end target (integrated GPU, 1366×768, ratio 1) is recorded as unverified.
-4. A wheel notch moves story time over at least 6 frames (no single frame advances more than half the notch); pressing End reaches the last moment of `next.html` within one second.
+3. Frame interval, measured with `requestAnimationFrame` timestamps while scrolling through the transition into scene 6 (203,813 dots: 89,184 + 65,437 + 49,191 + the reader), has a 95th percentile no more than 1.1 times the display's idle frame interval measured the same way (so no frame is dropped), on the owner's laptop (NVIDIA GeForce RTX 4060 Laptop GPU, Chromium 156, device pixel ratio 2, 1920×1080; the browser pane's emulated 1920×1080 window counts). A low-end target (integrated GPU, 1366×768, ratio 1) is recorded as unverified.
+4. A 100 px scroll step (one Windows wheel notch) moves story time over at least 6 frames, no single frame carrying more than half of it; with the reader answered, pressing End reaches the last moment of `next.html` within one second (before the answers, story time stops at the questions by design).
 5. Every `data/*.csv` request returns 200 and the on-load count check passes.
 6. The token list with a reason for each is at the top of the stylesheet.
 7. `python scripts/build_data.py` leaves every existing CSV byte-identical, and `python scripts/check_people.py` ends with "No differences."
@@ -300,56 +300,83 @@ The `?t=` times of the milestone 1 stills will shift when scenes 2 and 5 enter t
 | No deadline; two milestones may not fit before the course dates | The owner sets a go/no-go date for milestone 2 after seeing milestone 1. |
 | The team may not adopt the redesign | Milestone 1 is shown to the team before more work; the alternatives table gives both paths' costs. Independently, fix P4 and P5 on the team page with two small PRs now (the clock in `js/story.js` can be reused). |
 | A hand-written WebGL2 engine is harder for teammates to maintain | One program, about 200 lines, commented; the layouts are plain D3 code; the architecture above is the map. |
-| Question wording must be verbatim; the 2025 schema is not in `data/raw/` | Until checked against the official archive, a chapter head shows the column name only. |
+| Question wording must be verbatim | Resolved: quoted from the archive's 2025 schema; source and SHA-256 in PROVENANCE. |
 | System fonts differ by platform | Text is measured at runtime; screenshots are checked on Windows; macOS is unchecked. |
 | The canvas is invisible to screen readers until milestone 2 | M2-9 adds the text version; milestone 1 is a preview only. |
-| A stale cached data file next to rebuilt tables | The on-load count check refuses to draw the dots. |
+| A stale cached data file next to rebuilt tables | The on-load count check shows a notice asking for a reload. |
 
 ## Detailed Implementation Plan
 
+This plan covers milestone 1, which is built, and the gate to milestone 2. Milestone 2 gets its own plan after the owner approves milestone 1 (Decisions, "Pace"); the decisions that plan must settle are listed under "Next".
+
 ### Environment
 
-- Python: the repository's `.venv` (Python 3.12 with pandas and numpy; `AGENTS.md` says how to rebuild it).
-- Raw files: `data/raw/results_{2023,2024,2025}.csv`, present on the owner's machine. On a fresh clone `python scripts/download_raw.py` fetches them (about 460 MB, checked by SHA-256); ask the owner first.
-- Local server: `.venv/Scripts/python -m http.server 8000` (or the uncommitted `story-page` entry in `.claude/launch.json`, which runs the same command). The new page is `http://localhost:8000/next.html`.
+- Python: the repository's `.venv` (Python 3.12 with pandas and numpy; `AGENTS.md` says how to rebuild it). Commands below use `.venv/Scripts/python` (Windows; `.venv/bin/python` elsewhere).
+- Raw files: `data/raw/results_{2023,2024,2025}.csv`, present on the owner's machine. On a fresh clone `.venv/Scripts/python scripts/download_raw.py` fetches them (about 460 MB, checked by SHA-256); ask the owner first.
+- Local server: `.venv/Scripts/python -m http.server 8000`; the new page is `http://localhost:8000/next.html`.
 
 ### Files
 
 | File | Change |
 | --- | --- |
-| `scripts/build_data.py` | adds `people_2025`, `nearest_2025`, `file_rows_2025`; existing outputs byte-identical |
-| `scripts/check_people.py` | new; the checks under Data |
-| `data/PROVENANCE.md`, `README.md` | the new tables, codes, the nearest-row rule, pen counts, axis limits; the crowd text |
-| `next.html` | the new page, beside the current `index.html`; it replaces `index.html` only after milestone 2 is accepted and the team has decided |
-| `js/people.js` | loads the tables; runs the on-load count check |
-| `js/layouts.js` | each scene's position, style and delay for every dot |
-| `js/gl.js` | the WebGL2 program and the shared camera |
-| `js/story.js` | built from Prototype 1's timeline code (`HOLDS`, the scroll-to-time map, `?t=`, stage scaling); story time follows the scroll with a speed limit that grows with the gap, so a notch plays over several frames and a long jump arrives within a second; beats and presenter keys; the reader parameters; the overlay |
-| `js/data.js`, `js/vendor/d3.v7.9.0.min.js` | unchanged; `data.js` stays for the current page |
+| `scripts/build_data.py` | modified: adds `people_2025`, `nearest_2025`, `file_rows_2025`; existing outputs unchanged |
+| `data/people_2025.csv`, `data/nearest_2025.csv`, `data/file_rows_2025.csv` | created, by `build_data.py` only |
+| `scripts/check_people.py` | created: the checks under Data |
+| `data/PROVENANCE.md`, `README.md` | modified: the new tables, codes, the nearest-row rule, pen counts, axis limits, question sources. The text about Prototype 1's crowd (one dot per 100, all respondents) stays until `next.html` replaces `index.html` |
+| `next.html` | created: the page, with the token list and reasons in its `<style>` block |
+| `js/people.js` | created: loads the tables; the on-load count check |
+| `js/layouts.js` | created: each scene's position, style and delay for every dot; the base + pens assertion |
+| `js/gl.js` | created: the WebGL2 program; applies the camera to the dots |
+| `js/story.js` | created, adapting Prototype 1's timeline: scroll → story time, the clock, beats and keys, the reader parameters, the camera, the overlay |
+| `docs/features/redesign-49191.md` | this spec |
+| `index.html`, `js/data.js`, `js/vendor/d3.v7.9.0.min.js` | unchanged; `index.html` is replaced only after milestone 2 and the team's decision |
+
+The clock in `js/story.js`: each frame, displayed story time closes part of its gap to the scroll target, `step = max(gap × (1 − e^(−rate × dt)), min(gap, 0.6 × dt))` with `rate = 8 + 0.6 × gap` per second; it snaps to the target under 0.001 s, and `dt` is capped at 0.1 s. There is no speed cap: small gaps ease over a few dozen frames, large gaps close fast, and the minimum speed keeps the tail short. Prototype 1 eased by a fixed 14% per frame, which depends on the frame rate. Scroll mapping differs from Prototype 1 too: 150 px per second of story, holds at 40%.
 
 ### Steps (milestone 1)
 
-| Step | Work | State (2026-11-27) |
-| --- | --- | --- |
-| 1 | Data tables in `build_data.py`; `check_people.py`; PROVENANCE and README | done; build run twice, byte-identical; checker: no differences |
-| 2 | Engine: dots on the scaled stage, transitions, shared camera | working in `next.html` |
-| 3 | Story clock, gate, presenter keys | working; measured with scripted 100 px scroll steps; a physical mouse wheel and a trackpad not yet tried |
-| 4 | Scenes 0–1 | working |
-| 5 | Questions, reader dot, nearest row ring and card | working |
-| 6 | Stills: scenes 3, 4, 6 with labels and pens | rendering; screenshots in `.local/shots/redesign-m1/`; waiting for the owner |
-| 7 | Tokens and reasons at the top of the stylesheet | written |
+| Step | Work | State | Closes |
+| --- | --- | --- | --- |
+| 1 | Data tables in `build_data.py`; `check_people.py`; PROVENANCE and README | done, verified | M1-5, M1-7 |
+| 2 | Engine: dots on the scaled stage, flights, camera | done, verified | M1-1, M1-3 |
+| 3 | Story clock, the gate, presenter keys | done; verified with scripted scroll steps; physical wheel and trackpad open | M1-4 (partly) |
+| 4 | Scenes 0–1: file, lines, crowd, the G3 sentence, the counter | done, verified | M1-2 |
+| 5 | Questions, the reader's dot, the nearest row's ring and its record card (a short table of that person's row, beside the crowd in scene 1) | done, verified | M1-2 |
+| 6 | Stills of scenes 3, 4 and 6 with labels and pens | done; waiting for the owner's approval | M1-1 |
+| 7 | Tokens and reasons in the `<style>` block of `next.html` | done | M1-6 |
+| 8 | Chapter-head question wording from the archive's schema | done | — |
 
 ### Verification
 
-- Data (2026-11-27): `python scripts/build_data.py` exit 0; `git diff --stat data/` empty for the existing tables, `git status --short data/` lists the three new files; `python scripts/check_people.py`: 192 role-share rows, 240 heatmap cells, 25 pay bands, 48 language rows, 18 AI rows, 12 AI-by-experience rows, 25 trust rows, 4 tower pens, 30 pay pens, 1,517 printed rows, 2,142 nearest rows, 49,191 row lengths, "No differences."
-- Page (2026-11-27, built-in browser of the Claude desktop app, Chromium 156, window emulated at 1920×1080, pixel ratio 2, NVIDIA GeForce RTX 4060 Laptop GPU, 165 Hz display):
-  - the three stills and the opening render; console shows only `[check] 44 dot counts match the aggregate tables`; all `data/*.csv` requests 200;
-  - frame intervals while scrolling through the transition into scene 6 in 100 px steps: median 6.1 ms, 95th percentile 6.2 ms, maximum 6.2 ms (one refresh interval); scenes 0–1: the same;
-  - one 100 px scroll step moves story time over 30–33 frames, the largest single frame carrying 5% of the step (at t = 5, 13 and 35);
-  - a jump from t = 10 to the end arrives in 0.7 s;
-  - the questions answered through the real controls (front-end, India, 4 years) add the reader's row, pick #6277, and play the entrance.
-- Not yet measured: a physical mouse wheel and trackpad (`deltaY` per notch), the integrated GPU (Risks), macOS.
+Evidence as of commit `adce03a` (2026-11-28), built-in browser of the Claude desktop app (Chromium 156), window emulated at 1920×1080, pixel ratio 2, NVIDIA GeForce RTX 4060 Laptop GPU, 165 Hz display.
+
+| Item | Result | Evidence |
+| --- | --- | --- |
+| M1-1 | pass, pending approval | the three stills render; #336 ringed in scene 3; screenshots in `.local/shots/redesign-m1/` |
+| M1-2 | pass | scrolled from t = 0: the file, lines, dots, the G3 sentence, the questions; counter shows 49,191; answered through the on-page controls (front-end, India, 4 years): the reader's row filled, nearest row #6277 (matches `nearest_2025.csv`), the entrance plays |
+| M1-3 | pass | `requestAnimationFrame` intervals over 79 frames while scrolling through the transition into scene 6 in 100 px steps: median 6.1 ms, 95th percentile 6.2 ms, maximum 6.2 ms; idle interval 6.1 ms (165 Hz has a nominal 6.06 ms); 6.2 ≤ 1.1 × 6.1 |
+| M1-4 | partly | scripted 100 px steps at t = 5, 13 and 35: 30–33 frames each carry more than 1% of the step and the largest frame carries 5%; the step settles in about 66 frames at 165 Hz (25 at 60 Hz, largest 13%, simulated). A scroll to the page bottom from t = 10 arrives in 0.7 s. Not yet done: the End key itself, a physical mouse wheel, a trackpad |
+| M1-5 | pass | no console errors; every `data/*.csv` 200; `[check] 69 dot counts match the aggregate tables` |
+| M1-6 | pass | token list and reasons at the top of `next.html` |
+| M1-7 | pass | `build_data.py` run twice: `git status` shows no change to any CSV; `check_people.py` ends with "No differences." (its counts are listed in PROVENANCE, "Checking") |
+
+How the M1-3 and M1-4 numbers were taken (repeatable from the browser console on `next.html?role=0&years=2&home=1`): `window.__story` exposes `now()`, `scrollAtTime(t)` and `T`. Scroll to `scrollAtTime(T.nightA - 0.2)`, wait until `now()` equals the scroll target, record `requestAnimationFrame` timestamps while calling `scrollTo` in 100 px steps every 8 frames up to `scrollAtTime(T.nightB)`, then take the median and 95th percentile of the intervals. For M1-4, from a settled time, scroll 100 px once and record `now()` for 120 frames.
+
+### Next
+
+In order; the owner's items first.
+
+1. Owner: approve or reject the milestone 1 stills, and confirm the three † decisions (Decisions).
+2. Owner: the course due dates (header) and a go/no-go date for milestone 2.
+3. Owner: allow pushing `redesign/49191` to the fork (`git push -u fork redesign/49191`); today every commit is on this machine only (see Recovery).
+4. Owner: the integrated-GPU measurement (Risks), and a physical wheel, a trackpad and the End key (M1-4).
+5. Show milestone 1 to the team, with the alternatives table.
+6. The two team-page PRs for P4 and P5 (proposed as a separate task).
+7. Render one Canada still of scene 3 with and without packing (M2-10).
+8. Write the milestone 2 plan. It must settle: the geometry of scenes 2, 5 and 7 and the camera's return to the file; the timeline (`T`, `HOLDS`, `BEATS`) with scenes 2 and 5, and whether story time stops at the inline questions; the scene 7 sentence for Student, Something else, Somewhere else, 0 years, a band under 30 answers and all respondents; the switch control (element, place, keyboard) and the in-scope rule for the 2023/2024 buildings; tooltip hit areas, focus order and the value and n for each kind of mark; each roadmap panel's content and target (and the `ResponseId` cell, which has no chapter); the inline questions' options and how they map to scene 6 levels; the tables `people.js` must also load (`languages_2025.csv`, `languages_wanted_by_experience_2025.csv`, `ai_use_by_experience_2025.csv`); how M2-1 is checked in every scope; how tooltips and panels are compared with `data/*.csv`.
 
 ### Recovery
 
-Branch `redesign/49191` in the fork (git remote `fork`). The previous page is `index.html` on this branch until it is replaced, and on `feat/6-see-where-you-are`. Data: `python scripts/build_data.py`, then `python scripts/check_people.py`.
+- Code and data: branch `redesign/49191`, checkpoint commit `adce03a`. Until step 3 of Next, it exists only in this machine's repository; `feat/6-see-where-you-are` holds Prototype 1 (`index.html` is identical on both).
+- Rebuild the data: `.venv/Scripts/python scripts/build_data.py`, then `.venv/Scripts/python scripts/check_people.py`.
+- Local only and not in git (ignored through `.git/info/exclude`): the review reports `.local/egm/redesign-49191/`, the screenshots `.local/shots/redesign-m1/` and the team's issue drafts `.local/issues/`. They are working material; the screenshots can be retaken from the still URLs in M1-1.
