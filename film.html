@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developers Like You</title>
+<style>
+/* ------------------------------------------------------------------------------------------------
+   Developers Like You · the film. Tokens, one meaning each.
+
+   On paper (the survey form and the file) the page is the white of a form and the ink of its text.
+   Once the rows become people, the world is outside at the end of a day: blue hour for the crowd,
+   dusk for the towers and the stairs, night for the screens. Light means a person.
+
+   light     #f6ead6  a person: a small warm light, the same for every respondent
+   ink       #15171c  text, and a row of the file
+   na        #8f95a0  this field is empty in the person's row: a grey light
+   you       #ffd21f  the reader: highlighter yellow, the row you marked. Used for nothing else
+                      except the button that adds that row
+   lit       #7fb4ff  uses AI tools: a screen's cold light
+   warm      #ff9440  uses AI tools and trusts the output: the amber of a lamp, well away from the reader's yellow
+   dark      #1c2438  answered, does not use AI tools: a window without light
+   night-na  #5d6472  skipped the question, at night: grey, as by day
+
+   Type: the reader's own system faces (an editor's monospace for data, the interface face for words).
+   ------------------------------------------------------------------------------------------------ */
+:root {
+  --light: #f6ead6; --ink: #15171c; --na: #8f95a0; --you: #ffd21f; --lit: #7fb4ff; --warm: #ff9440;
+  --dark: #1c2438; --night-na: #5d6472; --mute: #5b616b; --rule: #e3e5e9; --paper: #ffffff;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { margin: 0; background: #05070d; font-family: var(--ui); }
+.sky { position: fixed; inset: 0; opacity: 0; will-change: opacity; }
+#sky-paper { background: var(--paper); }
+#sky-blue { background:
+  radial-gradient(120% 60% at 50% 100%, rgba(84, 108, 168, .42), transparent 62%),
+  linear-gradient(180deg, #03050d 0%, #08112a 46%, #142247 78%, #1f3160 100%); }
+#sky-dusk { background:
+  radial-gradient(110% 55% at 50% 100%, rgba(172, 104, 92, .38), transparent 60%),
+  linear-gradient(180deg, #04050c 0%, #0f1029 48%, #2a2341 78%, #4b3446 100%); }
+#sky-night { background:
+  radial-gradient(120% 40% at 50% 100%, rgba(70, 104, 160, .16), transparent 60%),
+  linear-gradient(180deg, #010207 0%, #03060f 60%, #060b18 100%); }
+#grain { position: fixed; inset: -50%; opacity: .07; pointer-events: none; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.9'/></svg>"); }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; color: var(--ink);
+  pointer-events: none; opacity: 0; transition: opacity .6s; font-variant-numeric: tabular-nums; }
+body.ready #stage { opacity: 1; }
+#stage.dark { color: #eef1f6; }
+#space { width: 1px; }
+#lines { position: absolute; left: 0; top: 0; overflow: visible; }
+#lines path { fill: none; stroke: #f6ead6; stroke-width: 2.5; stroke-linejoin: round; }
+#lines path.band { fill: rgba(246, 234, 214, .07); stroke: none; }
+#lines path.ground { stroke: rgba(246, 234, 214, .35); stroke-width: 1.2; }
+#ending { position: absolute; left: 50%; top: 300px; width: 980px; margin-left: -490px; background: #fff; border: 1px solid #d6d9de;
+  border-radius: 6px; padding: 46px 56px 40px; box-sizing: border-box; color: var(--ink); opacity: 0; visibility: hidden; }
+#ending .q { font-size: 26px; line-height: 36px; font-weight: 600; margin: 0 0 10px; }
+#ending .hint { font-size: 19px; line-height: 28px; color: #4d535d; margin: 0 0 26px; }
+#ending .box { width: 200px; height: 52px; border: 1px solid #1f2430; border-radius: 4px; position: relative; }
+#ending .box::after { content: ""; position: absolute; left: 14px; top: 12px; width: 2px; height: 28px; background: var(--ink);
+  animation: caret 1.06s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* the file */
+#file { position: absolute; left: 0; top: 0; }
+#file .fl { position: absolute; left: 0; top: 0; white-space: pre; font-family: var(--mono); color: var(--ink); }
+#file .fl.you { background: var(--you); padding-right: .4em; }
+
+/* statements: few words, large */
+.st { position: absolute; left: 120px; width: 1300px; opacity: 0; visibility: hidden; }
+.st h2 { margin: 0; font-size: 64px; line-height: 70px; font-weight: 600; letter-spacing: -.025em; }
+.st p { margin: 14px 0 0; font-size: 26px; line-height: 36px; font-weight: 400; max-width: 1100px; opacity: .78; }
+.st.low { bottom: 104px; }
+.st.top { top: 86px; }
+.st.mid { top: 21%; left: 0; width: 1920px; text-align: center; }
+.st.mid h2 { font-size: 96px; line-height: 100px; letter-spacing: -.035em; }
+.st.mid p { margin: 18px auto 0; font-size: 34px; line-height: 44px; }
+.dark .st h2, .dark .st p { text-shadow: 0 2px 24px rgba(0, 0, 0, .55); }
+
+/* labels in the world */
+.lab { position: absolute; left: 0; top: 0; white-space: nowrap; visibility: hidden; font: 15px var(--mono); }
+.lab.role { font: 500 22px var(--ui); }
+.lab.pctl { font: 700 15px var(--mono); color: #10131a; background: rgba(246, 234, 214, .85); padding: 0 4px; }
+.lab.pctl.dark { background: rgba(246, 234, 214, .92); }
+.lab.axis { color: rgba(238, 241, 246, .62); }
+.lab.pen { color: rgba(238, 241, 246, .58); font-size: 13px; }
+.lab.year { font: 600 44px var(--mono); letter-spacing: -.02em; }
+
+/* the reader and the nearest row */
+.mark { position: absolute; left: 0; top: 0; opacity: 0; width: 22px; height: 22px; }
+.mark::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid currentColor; }
+.mark span { position: absolute; left: 30px; top: 0; font: 600 15px/22px var(--mono); white-space: nowrap; }
+#you { color: var(--you); }
+#you span::after { content: "you"; }
+#near { color: #eef1f6; }
+#near span { left: auto; right: 30px; }
+
+/* the form: a plain survey page, on purpose */
+#form { position: absolute; left: 50%; top: 170px; width: 980px; margin-left: -490px; background: #fff;
+  border: 1px solid #d6d9de; border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); padding: 46px 56px 40px;
+  box-sizing: border-box; pointer-events: auto; color: var(--ink); font-size: 20px; }
+#form .page { display: none; }
+#form .page.on { display: block; }
+#form .q { font-size: 26px; line-height: 36px; font-weight: 600; margin: 0 0 10px; }
+#form .hint { font-size: 19px; line-height: 28px; color: #4d535d; margin: 0 0 26px; }
+#form .hint mark { background: transparent; transition: background .5s; padding: 0 2px; }
+#form.blanking .hint mark { background: var(--you); }
+#form input[type=number] { font: 500 30px var(--ui); width: 200px; padding: 10px 14px; border: 1px solid #b9bec7; border-radius: 4px; }
+#form.blanking input[type=number] { color: #b3261e; transition: color .3s; }
+#form .twist { min-height: 64px; font-size: 21px; line-height: 30px; margin: 22px 0 0; opacity: 0; transition: opacity .6s .5s; }
+#form.blanking .twist { opacity: 1; }
+#form .opt { display: flex; align-items: center; gap: 12px; font-size: 21px; line-height: 40px; cursor: pointer; }
+#form input[type=radio] { width: 19px; height: 19px; accent-color: var(--ink); margin: 0; }
+#form .row { margin-top: 30px; display: flex; gap: 14px; align-items: center; }
+#form button { font: 600 19px var(--ui); padding: 12px 24px; border-radius: 4px; border: 1px solid #1f2430; background: #1f2430; color: #fff; cursor: pointer; }
+#form button.add { background: var(--you); color: var(--ink); border-color: var(--ink); }
+#form .step { font: 15px var(--mono); color: #7a808a; margin-bottom: 20px; }
+#form button:focus-visible, #form input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+#notes { position: fixed; left: 24px; right: 24px; bottom: 20px; padding: 14px 18px; background: rgba(16, 18, 24, .9); color: #f2f4f8;
+  font: 18px/1.5 var(--ui); display: none; z-index: 9; }
+body.show-notes #notes { display: block; }
+#notice, #small { position: fixed; left: 0; right: 0; top: 0; padding: 10px 16px; background: var(--ink); color: #fff; font: 15px/1.4 var(--ui); z-index: 10; }
+#credit { position: absolute; right: 40px; bottom: 26px; font: 13px var(--mono); opacity: .45; }
+</style>
+</head>
+<body>
+<div class="sky" id="sky-paper"></div>
+<div class="sky" id="sky-blue"></div>
+<div class="sky" id="sky-dusk"></div>
+<div class="sky" id="sky-night"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="grain"></div>
+<div id="stage">
+  <div id="file" aria-hidden="true"></div>
+  <svg id="lines" width="1920" height="1080" aria-hidden="true"></svg>
+  <div id="labels" aria-hidden="true"></div>
+  <div class="mark" id="you"><span></span></div>
+  <div class="mark" id="near"><span></span></div>
+  <div id="statements"></div>
+
+  <form id="form" autocomplete="off">
+    <div class="page">
+      <div class="step">Stack Overflow Developer Survey 2025 · question 1 of 3</div>
+      <p class="q">How many years of professional work experience do you have?</p>
+      <p class="hint">Please round to the nearest whole number, excluding any decimal points. <mark>If your answer is '0', please leave blank.</mark></p>
+      <input type="number" name="years" min="0" max="50" step="1" aria-label="Years of professional work experience">
+      <p class="twist" id="twist"></p>
+      <div class="row"><button type="button" class="next0">Next</button></div>
+    </div>
+    <div class="page">
+      <div class="step">question 2 of 3</div>
+      <p class="q">Which of the following describes your current job or the job you had for the most time in the past year?</p>
+      <p class="hint">Or the job you want.</p>
+      <div class="roles"></div>
+      <div class="row"><button type="button" class="next1">Next</button></div>
+    </div>
+    <div class="page">
+      <div class="step">question 3 of 3</div>
+      <p class="q">Where do you live?</p>
+      <div class="countries"></div>
+      <div class="row"><button type="submit" class="add">Add my row</button><span class="hint" style="margin:0">Your answers stay in this browser.</span></div>
+    </div>
+  </form>
+  <div id="ending" aria-hidden="true">
+    <div class="step" style="font:15px var(--mono);color:#7a808a;margin-bottom:20px">Stack Overflow Developer Survey · next year · question 1</div>
+    <p class="q">How many years of professional work experience do you have?</p>
+    <p class="hint">Please round to the nearest whole number, excluding any decimal points. If your answer is '0', please leave blank.</p>
+    <div class="box"></div>
+  </div>
+  <div id="credit">Data: Stack Overflow Annual Developer Survey 2023–2025, Stack Exchange Inc., ODbL 1.0</div>
+</div>
+<div id="space"></div>
+<div id="notes"></div>
+<div id="notice" hidden></div>
+<div id="small" hidden>This film is drawn for a window of at least 1280 × 720.</div>
+<script src="js/vendor/d3.v7.9.0.min.js"></script>
+<script type="module" src="js/film.js"></script>
+</body>
+</html>
