@@ -49,6 +49,9 @@ export async function loadStory(dir = 'data/') {
     return r ? { id: r.response_id, match: r.match, row: printedById.get(r.response_id) } : null;
   };
 
+  // the build writes displayed as True/False, which d3.autoType leaves as (always truthy) strings
+  for (const d of [...heat, ...pay]) d.displayed = d.displayed === true || d.displayed === 'True';
+
   const story = {
     P, N, nearestOf, printedById, scopeName: c => SCOPES[c] || SCOPES[0],
     fileHead: printed.filter(r => +r.ResponseId <= 40),
@@ -83,6 +86,14 @@ function checkCounts(S) {
     if (P.ai[i] === NONE) continue;
     answered++;
     if (P.ai[i] <= 3) { users++; if (P.trust[i] !== NONE) trustAns++; }
+  }
+  // pay: professional developers with pay and a WorkExp, per country and band
+  for (const r of S.pay) {
+    const c = SCOPES.indexOf(r.country);
+    const [, lo, hi] = PAY_BANDS.find(b => b[0] === r.band);
+    let n = 0;
+    for (let i = 0; i < N; i++) if (P.country[i] === c && P.pro[i] === 1 && P.pay[i] !== NONE && P.exp[i] >= lo && P.exp[i] <= hi) n++;
+    ok(`pay: ${r.country} ${r.band}`, n, r.n);
   }
   ok('night 2025: answered use', answered, a.use_answered_n);
   ok('night 2025: users', users, a.users_n);

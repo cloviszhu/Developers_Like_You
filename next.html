@@ -15,7 +15,8 @@
                        so it gets a definite mid grey, darker than dim.
    dim       ink at 13%  outside the current base or the chosen country. Still there, still counted; much
                        lighter than na, so the two greys stay apart.
-   you       #ffd21f  the reader. Highlighter yellow: the row you marked in the file. Used for nothing else.
+   you       #ffd21f  the reader. Highlighter yellow: the row you marked in the file. Used for nothing else
+                       except the button that adds that row.
    nearest   an ink ring (white at night) with the row number: a real person, so no highlighter.
    night     #070a12  scene 6 only. The ground goes dark so that light can mean "uses AI tools".
    lit       #8fc4ff  uses AI tools: a screen's light.
@@ -105,7 +106,8 @@ body.ready #stage { opacity: 1; }
 #ann .tread { fill: none; stroke: var(--ink); stroke-width: 2.5; }
 #ann .year { font: 600 34px var(--mono); }
 #ann .val.lit { fill: var(--lit); } #ann .val.warm { fill: var(--warm); }
-#ann .key.k0 { fill: var(--warm); } #ann .key.k1 { fill: var(--lit); } #ann .key.k2, #ann .key.k4 { fill: #8d94a1; } #ann .key.k3 { fill: #6f7b93; }
+/* each key label is set in the colour of the dots it names, lightened only as far as text needs */
+#ann .key.k0 { fill: var(--warm); } #ann .key.k1 { fill: var(--lit); } #ann .key.k2, #ann .key.k4 { fill: #9aa1ad; } #ann .key.k3 { fill: #7d8aa6; }
 .dark #ann .axis { fill: #8a93a3; }
 #ann .mark circle { fill: none; stroke-width: 2.5; }
 #ann .mark circle.halo { stroke: var(--ground) !important; stroke-width: 7 !important; }
@@ -145,6 +147,7 @@ body.ready #stage { opacity: 1; }
 
 #notice { position: fixed; left: 24px; right: 24px; bottom: 24px; padding: 16px 20px; background: var(--ink); color: #fff; font: 16px/1.5 var(--ui); z-index: 10; }
 #notice code { font-family: var(--mono); }
+#small { position: fixed; left: 0; right: 0; top: 0; padding: 8px 16px; background: var(--ink); color: #fff; font: 14px/1.4 var(--ui); z-index: 11; }
 </style>
 </head>
 <body>
@@ -172,7 +175,7 @@ body.ready #stage { opacity: 1; }
       <fieldset class="yrs"><legend>WorkExp · years of professional work</legend>
         <output></output>
         <input type="range" name="years" min="0" max="50" value="2" aria-label="Years of professional work">
-        <p class="note">The survey asked people with 0 years to leave this blank. So did 6,298 respondents.</p>
+        <p class="note" id="blanknote">The survey asked people with 0 years to leave this blank.</p>
       </fieldset>
     </div>
     <button type="submit">Add my row</button>
@@ -185,6 +188,7 @@ body.ready #stage { opacity: 1; }
 </div>
 <div id="space"></div>
 <div id="notice" hidden></div>
+<div id="small" hidden>This story is drawn for a window of at least 1280 × 720. It is best seen larger.</div>
 <script src="js/vendor/d3.v7.9.0.min.js"></script>
 <script type="module" src="js/story.js"></script>
 </body>

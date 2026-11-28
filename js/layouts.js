@@ -8,8 +8,8 @@
 import { HEAT_BANDS, NONE } from './people.js';
 
 export const STYLE = {
-  HIDDEN: 0, INK: 1, LINE: 2, NA: 3, DIM: 4, YOU: 5, NEAR: 6,
-  DARK: 7, LIT: 8, WARM: 9, NIGHT_NA: 10, YOU_NIGHT: 11, NEAR_NIGHT: 12
+  HIDDEN: 0, INK: 1, LINE: 2, NA: 3, DIM: 4, YOU: 5,
+  DARK: 6, LIT: 7, WARM: 8, NIGHT_NA: 9, YOU_NIGHT: 10
 };
 export const LINE_MAX = 36;            // world width of a file column (60 characters)
 
@@ -27,13 +27,11 @@ export function styleTable(t) {
   set(STYLE.NA, t.na, 1, 1.5);
   set(STYLE.DIM, t.ink, .13, 1.5);
   set(STYLE.YOU, t.you, 1, 4.2);
-  set(STYLE.NEAR, t.ink, 1, 2.4);
   set(STYLE.DARK, t.dark, 1, .78);
   set(STYLE.LIT, t.lit, .95, .78);
   set(STYLE.WARM, t.warm, 1, .78);
   set(STYLE.NIGHT_NA, t.nightNa, .8, .6);
   set(STYLE.YOU_NIGHT, t.you, 1, 4.2, 0, .5);
-  set(STYLE.NEAR_NIGHT, t.lit, 1, 2.4, 0, .5);
   return { col, shp };
 }
 
@@ -259,7 +257,9 @@ function payLayout(S, reader, L, put, YOU, nearIdx) {
   else if (reader && reader.years >= 1) {
     const b = PB.findIndex(d => reader.years >= d[1] && reader.years <= d[2]);
     const med = S.pay.find(d => d.country === S.scopeName(country) && d.band === PB[b][0]).median;
-    put(L, YOU, LEFT + colW * (b + .5) + colW * .36, y(Math.min(med, limit)), STYLE.YOU, .9);
+    // a band with under 30 answers has no median on the page: the reader stands at its foot
+    const shown = S.pay.find(d => d.country === S.scopeName(country) && d.band === PB[b][0]).displayed;
+    put(L, YOU, LEFT + colW * (b + .5) + colW * .36, shown ? y(Math.min(med, limit)) : BOTTOM - 8, STYLE.YOU, .9);
     info.you = { band: b, median: med };
   } else if (reader) besidePen('noExp');
   else put(L, YOU, 960, 1200, STYLE.HIDDEN);

@@ -55,6 +55,8 @@ function fit() {
   fitS = Math.min(W / 1920, H / 1080);
   stage.style.transform = `translate(${(W - 1920 * fitS) / 2}px,${(H - 1080 * fitS) / 2}px) scale(${fitS})`;
   $('space').style.height = (TOTAL + innerHeight) + 'px';
+  // below 1280 x 720 the dots fall under one device pixel on a 1x screen
+  $('small').hidden = !(W < 1280 || H < 720);
 }
 
 function notice(msg) {
@@ -121,7 +123,7 @@ function readerFromParams() {
   if (!params.has('role') && !(still !== null && +still > T.GATE)) return null;
   const role = cl(parseInt(params.get('role') ?? '0', 10) || 0, 0, 6);
   const years = cl(parseInt(params.get('years') ?? '2', 10) || 0, 0, 50);
-  const country = cl(parseInt(params.get('country') ?? '1', 10) || 1, 1, 6);
+  const country = cl(parseInt(params.get('home') ?? '1', 10) || 1, 1, 6);     // ?country= stays for the switch
   return { role, years, country };
 }
 
@@ -266,14 +268,20 @@ function buildPayLabels(g) {
   svg('path', { d: path, class: 'tread' }, g);
   svg('text', { x: LEFT + 6 - 28, y: BOTTOM + 30, class: 'axis head', 'text-anchor': 'end' }, g).textContent = 'years';
   if (pi.above) svg('text', { x: RIGHT, y: TOP - 30, class: 'axis', 'text-anchor': 'end' }, g).textContent = `${fmt(pi.above)} above $${pi.limit / 1000}K stand on the top row`;
-  const notes = {
-    Germany: 'The median still rises after 11–20 years, more slowly: $81K, $94K, $99K.',
-    India: 'The 21+ band has 24 answers, too few for a median, so the steps stop at 11–20 years.'
-  };
   $('pay-h').textContent = `Pay in ${name}, by years of work`;
-  $('pay-p').textContent = (notes[name] || 'The median climbs until 11–20 years, then levels off.') +
+  $('pay-p').textContent = payNote(rows) +
     ' Each dot is one professional developer at their pay; the line is the median, the shaded band the middle half of answers.';
   penLabels(g, pi.pens);
+}
+
+/* The pay caption, by the rule in PROVENANCE (pay_by_experience_2025.csv): a last band with under 30 answers
+   stops the steps; a median that still rises after 11-20 years is named; otherwise it peaks, then levels off. */
+const kUSD = v => '$' + Math.round(v / 1000) + 'K';
+function payNote(rows) {
+  const last = rows[rows.length - 1], mid = rows[rows.length - 2], before = rows[rows.length - 3];
+  if (!last.displayed) return `The ${last.band} band has ${last.n} answers, too few for a median, so the steps stop at ${mid.band} years.`;
+  if (last.median > mid.median) return `The median still rises after ${mid.band} years, more slowly: ${kUSD(before.median)}, ${kUSD(mid.median)}, ${kUSD(last.median)}.`;
+  return `The median climbs until ${mid.band} years, then levels off.`;
 }
 
 function buildNightLabels(g) {
@@ -288,7 +296,7 @@ function buildNightLabels(g) {
     svg('text', { x: b.annexX, y: b.top + b.h + 32, class: 'axis' }, g).textContent = b.annexW > 40 ? 'skipped' : '';
     // the second reading: skipped answers counted as non-users (users_n / respondents_n)
     if (b.year === 2025) svg('text', { x: b.x, y: b.top + b.h + 80, class: 'axis' }, g).textContent =
-      `${(100 * a.use_answered_n / a.respondents_n < 70 ? (100 - 100 * a.use_answered_n / a.respondents_n).toFixed(1) + '% skipped; ' : '')}counting them as non-users, use is ${(100 * a.users_n / a.respondents_n).toFixed(1)}%`;
+      `${(100 - 100 * a.use_answered_n / a.respondents_n).toFixed(1)}% skipped; counting them as non-users, use is ${(100 * a.users_n / a.respondents_n).toFixed(1)}%`;
     // the level key, beside the 2025 building and its annex
     if (j !== 2) return;
     const C = b.w / ni.p;
@@ -309,9 +317,12 @@ function buildNearCard() {
   if (!reader || !reader.near) { c.innerHTML = ''; return; }
   const r = reader.near.row;
   const cols = HEADER.split(',');
-  c.innerHTML = `<div class="k">your nearest row</div>
-    <table>${cols.map(k => `<tr><th>${k}</th><td>${r[k]}</td></tr>`).join('')}</table>
-    <p>A real respondent: same role and country as you, the closest years of work, the lowest row number on a tie.${reader.near.match ? ' Nobody in the file has your role in your country, so the country was dropped.' : ''} This dot is ringed in every chapter.</p>`;
+  c.innerHTML = `<div class="k">your nearest row</div><table>${cols.map(k => `<tr><th>${k}</th><td></td></tr>`).join('')}</table><p></p>`;
+  c.querySelectorAll('td').forEach((td, i) => { td.textContent = r[cols[i]]; });      // survey text, never parsed as HTML
+  c.querySelector('p').textContent = 'A real respondent with your role and country and the closest years of work' +
+    (reader.years === 0 ? ' (for 0 years: someone who left WorkExp blank, as the question asks)' : '') +
+    '; the lowest row number on a tie.' + (reader.near.match ? ' Nobody in the file has your role in your country, so the country was dropped.' : '') +
+    ' This dot is ringed in every chapter.';
 }
 
 /* the reader's row, pinned at the bottom */
@@ -327,7 +338,8 @@ function updateRow() {
     ['AISelect', '…'],
     ['AIAcc', '…']
   ];
-  el.innerHTML = `<table><tr>${cells.map(c => `<th data-c="${c[0]}">${c[0]}</th>`).join('')}</tr><tr>${cells.map(c => `<td data-c="${c[0]}">${c[1]}</td>`).join('')}</tr></table>`;
+  el.innerHTML = `<table><tr>${cells.map(c => `<th data-c="${c[0]}">${c[0]}</th>`).join('')}</tr><tr>${cells.map(c => `<td data-c="${c[0]}"></td>`).join('')}</tr></table>`;
+  el.querySelectorAll('td').forEach((td, i) => { td.textContent = cells[i][1]; });
 }
 
 /* ---------------- captions ---------------- */
