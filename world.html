@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developers Like You</title>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+/* ------------------------------------------------------------------------------------------------
+   Developers Like You · the world. Tokens, one meaning each.
+   paper  #ffffff / ink #15171c  the survey form and the file, before the rows become people
+   lantern #ffd9a0  a person: a paper lantern of warm light, the same for every respondent
+   na     #8f95a0  a field empty in the person's row: a grey lantern
+   dim    lantern at 14%  outside the current chart (another role, another country)
+   you    #ffd21f  the reader, and only the reader (and the button that adds your row)
+   follow #b8f5d0  one person the reader chose to follow through the story
+   lit    #6fa8ff  a window: uses AI tools;  warm #ff8a38: uses AI tools and trusts the output
+   Type: the reader's own system faces (an editor's monospace for data, the interface face for words).
+   ------------------------------------------------------------------------------------------------ */
+:root { --ink: #15171c; --you: #ffd21f; --paper: #fff; --mute: #5b616b;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }
+body { margin: 0; background: #000; font-family: var(--ui); }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; color: var(--ink); pointer-events: none;
+  opacity: 0; transition: opacity .6s; font-variant-numeric: tabular-nums; }
+body.ready #stage { opacity: 1; }
+#stage.dark { color: #eef1f6; }
+#space { width: 1px; }
+.hit, .live, .live * { pointer-events: auto; }
+
+#file { position: absolute; left: 0; top: 0; }
+#file .fl { position: absolute; left: 0; top: 0; white-space: pre; font-family: var(--mono); color: var(--ink); }
+#file .fl.you { background: var(--you); padding-right: .4em; }
+
+.st { position: absolute; left: 120px; width: 1300px; opacity: 0; visibility: hidden; }
+.st h2 { margin: 0; font-size: 62px; line-height: 68px; font-weight: 600; letter-spacing: -.025em; }
+.st h2:empty { display: none; }
+.st p { margin: 14px 0 0; font-size: 26px; line-height: 36px; max-width: 1100px; opacity: .8; }
+.st.low { bottom: 104px; } .st.top { top: 80px; }
+.st.mid { top: 20%; left: 0; width: 1920px; text-align: center; }
+.st.mid h2 { font-size: 104px; line-height: 108px; letter-spacing: -.035em; }
+.st.mid p { margin: 18px auto 0; font-size: 34px; line-height: 44px; }
+.dark .st h2, .dark .st p { text-shadow: 0 2px 26px rgba(0, 0, 0, .6); }
+
+.lab { position: absolute; left: 0; top: 0; white-space: nowrap; visibility: hidden; font: 15px var(--mono); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.lab.peak { font: 600 24px var(--ui); color: #f6ead6; padding: 6px 12px; border: 1px solid rgba(246,234,214,.35); border-radius: 18px; background: rgba(8,10,18,.35); cursor: pointer; }
+.lab.peak:hover { background: rgba(246,234,214,.18); }
+.lab.axis { color: rgba(238,241,246,.7); }
+.lab.year { font: 600 52px var(--mono); letter-spacing: -.02em; }
+.lab.step { text-align: center; color: #ffe3b8; text-shadow: 0 0 18px rgba(255, 170, 80, .55), 0 1px 6px rgba(0,0,0,.8); }
+.lab.step b { display: block; font: 600 34px var(--mono); letter-spacing: -.02em; }
+.lab.step i { display: block; font: 500 16px var(--mono); font-style: normal; opacity: .8; }
+.lab.step.mine { color: var(--you); }
+
+.mark { position: absolute; left: 0; top: 0; opacity: 0; width: 24px; height: 24px; }
+.mark::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid currentColor; box-shadow: 0 0 0 5px rgba(0,0,0,.25); }
+.mark span { position: absolute; left: 32px; top: 1px; font: 600 16px/22px var(--mono); white-space: nowrap; }
+#you { color: var(--you); } #you span::after { content: "you"; }
+#near { color: #eef1f6; } #near span { left: auto; right: 32px; }
+#follow { color: #b8f5d0; } #follow::before { border-style: dashed; }
+#followbox { right: 60px; top: 60px; width: 380px; }
+#followbox b { display: block; font: 600 18px var(--mono); color: #b8f5d0; }
+#followwho { font-size: 15px; opacity: .85; margin-top: 4px; }
+#followwhere { font-size: 17px; margin-top: 10px; }
+#followbox button { margin: 10px 0 0; }
+
+/* panels at each stop: they live only while their stop holds */
+.panel { position: absolute; opacity: 0; color: #eef1f6; font: 16px/1.45 var(--ui); background: rgba(8, 10, 18, .55); backdrop-filter: blur(10px);
+  border: 1px solid rgba(238, 241, 246, .16); border-radius: 14px; padding: 16px 18px; }
+.panel .k { font: 600 13px var(--mono); letter-spacing: .02em; opacity: .7; margin-bottom: 10px; }
+.panel button { font: 500 15px var(--ui); color: #eef1f6; background: rgba(238,241,246,.08); border: 1px solid rgba(238,241,246,.22); border-radius: 999px;
+  padding: 8px 14px; margin: 0 6px 6px 0; cursor: pointer; }
+.panel button:hover { background: rgba(238,241,246,.16); }
+.panel button.on { background: var(--you); color: var(--ink); border-color: var(--you); }
+#likeme { right: 60px; bottom: 60px; width: 340px; }
+#likecount { font: 600 20px var(--mono); margin-top: 6px; color: var(--you); }
+#futurebox { left: 60px; bottom: 60px; width: 560px; }
+#futurebox input { width: 100%; accent-color: var(--you); }
+#futurelab { margin-top: 8px; font-size: 17px; }
+#countries { left: 50%; bottom: 60px; transform: translateX(-50%); }
+#citybox { right: 60px; bottom: 60px; width: 400px; }
+#citybox label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; margin: 10px 0 6px; }
+#citybox input { accent-color: var(--you); width: 18px; height: 18px; margin-top: 2px; }
+#skipread { font-size: 15px; opacity: .85; }
+#citylegend { position: absolute; left: 120px; bottom: 40px; display: flex; gap: 22px; font: 15px var(--ui); color: #c9ced8; opacity: 0; }
+#citylegend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+#citylegend .w { background: #ff8a38; } #citylegend .c { background: #6fa8ff; } #citylegend .g { background: #556070; }
+#citylegend .d { background: #0b1220; border: 1px solid #3a4152; } #citylegend .s { background: #3b414d; }
+
+#nav { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 14px; }
+#nav button { all: unset; cursor: pointer; width: 10px; height: 10px; border-radius: 50%; background: rgba(160,166,178,.55); position: relative; }
+#nav button.on { background: var(--you); }
+#nav button span { position: absolute; right: 20px; top: -5px; font: 13px var(--mono); color: #a7adb8; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+#nav:hover button span { opacity: 1; }
+#card { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; max-width: 420px; padding: 10px 13px; border-radius: 10px;
+  background: rgba(10, 12, 20, .86); color: #eef1f6; font: 14px/1.4 var(--ui); border: 1px solid rgba(255, 217, 160, .35); }
+#card b { display: block; font: 600 14px var(--mono); color: #ffd9a0; margin-bottom: 3px; }
+#hint { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); white-space: nowrap; font: 13px var(--mono); color: #a7adb8; opacity: 0; transition: opacity .5s; z-index: 4; pointer-events: none; }
+
+#form, #ending { position: absolute; left: 50%; width: 980px; margin-left: -490px; background: #fff; border: 1px solid #d6d9de; border-radius: 6px;
+  box-sizing: border-box; padding: 46px 56px 40px; color: var(--ink); font-size: 20px; }
+#form { top: 170px; pointer-events: auto; }
+#ending { top: auto; bottom: 110px; left: 120px; margin-left: 0; width: 820px; opacity: 0; visibility: hidden; pointer-events: auto;
+  background: rgba(8, 10, 18, .55); backdrop-filter: blur(12px); border-color: rgba(238, 241, 246, .18); border-radius: 14px; color: #eef1f6; padding: 34px 44px 30px; }
+#ending .step { color: rgba(238, 241, 246, .6); }
+#ending .hint { color: rgba(238, 241, 246, .75); margin-bottom: 18px; }
+#ending input[type=number] { background: rgba(255, 255, 255, .92); }
+.page { display: none; } .page.on { display: block; }
+.q { font-size: 26px; line-height: 36px; font-weight: 600; margin: 0 0 10px; }
+.hint { font-size: 19px; line-height: 28px; color: #4d535d; margin: 0 0 26px; }
+.hint mark { background: transparent; transition: background .5s; padding: 0 2px; }
+#form.blanking .hint mark { background: var(--you); }
+input[type=number] { font: 500 30px var(--ui); width: 200px; padding: 10px 14px; border: 1px solid #b9bec7; border-radius: 4px; }
+#form.blanking input[type=number] { color: #b3261e; transition: color .3s; }
+.twist { min-height: 64px; font-size: 21px; line-height: 30px; margin: 22px 0 0; opacity: 0; transition: opacity .6s .5s; }
+#form.blanking .twist { opacity: 1; }
+.opt { display: flex; align-items: center; gap: 12px; font-size: 21px; line-height: 40px; cursor: pointer; }
+input[type=radio] { width: 19px; height: 19px; accent-color: var(--ink); margin: 0; }
+.row { margin-top: 30px; display: flex; gap: 14px; align-items: center; }
+#form button { font: 600 19px var(--ui); padding: 12px 24px; border-radius: 4px; border: 1px solid #1f2430; background: #1f2430; color: #fff; cursor: pointer; }
+#form button.add { background: var(--you); color: var(--ink); border-color: var(--ink); }
+.step { font: 15px var(--mono); color: #7a808a; margin-bottom: 20px; }
+#endout { min-height: 60px; margin-top: 18px; font-size: 20px; line-height: 29px; }
+
+#notes { position: fixed; left: 24px; right: 24px; bottom: 20px; padding: 14px 18px; background: rgba(16, 18, 24, .92); color: #f2f4f8; font: 18px/1.5 var(--ui); display: none; z-index: 9; }
+body.show-notes #notes { display: block; }
+#notice, #small { position: fixed; left: 0; right: 0; top: 0; padding: 10px 16px; background: var(--ink); color: #fff; font: 15px/1.4 var(--ui); z-index: 10; }
+#credit { position: absolute; left: 40px; bottom: 22px; font: 12px var(--mono); opacity: .45; }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A world of 49,191 lights, one for each person who answered the 2025 Stack Overflow Developer Survey"></canvas>
+<div id="stage">
+  <div id="file" aria-hidden="true"></div>
+  <div id="labels"></div>
+  <div class="mark" id="you"><span></span></div>
+  <div class="mark" id="near"><span></span></div>
+  <div class="mark" id="follow"><span></span></div>
+  <div id="statements"></div>
+
+  <div class="panel" id="followbox"><div class="k">FOLLOWING</div><b></b><div id="followwho"></div><div id="followwhere"></div>
+    <button id="unfollow">Let them go</button></div>
+  <div class="panel" id="likeme"><div class="k">LIGHT UP PEOPLE LIKE ME</div>
+    <button data-k="role">My role</button><button data-k="band">My years</button><button data-k="country">My country</button>
+    <div id="likecount"></div></div>
+  <div class="panel" id="futurebox"><div class="k">YOUR FUTURE · DRAG TO WALK YOUR LIGHT UP YOUR MOUNTAIN</div>
+    <input type="range" id="future" min="0" max="45" value="0" aria-label="Years of work"><div id="futurelab"></div>
+    <div class="k" style="margin:14px 0 8px">FLY TO A MOUNTAIN</div><div id="peakchips"></div></div>
+  <div class="panel" id="countries" aria-label="Country of the stairs"></div>
+  <div id="citylegend" aria-label="What the windows mean"><span><i class="w"></i>uses AI tools, trusts the output</span><span><i class="c"></i>uses AI tools, does not say it trusts them</span><span><i class="g"></i>uses them, skipped the trust question</span><span><i class="d"></i>does not use AI tools</span><span><i class="s"></i>skipped the question</span></div>
+  <div class="panel" id="citybox"><div class="k">AND YOU?</div>
+    <div id="aiq"><button data-v="trust">I use AI tools and trust them</button><button data-v="distrust">I use them, I don't trust them</button><button data-v="no">I don't use them</button></div>
+    <button id="sortbtn" class="wide">Mix the windows up again</button>
+    <label><input type="checkbox" id="skipdark"><span>Count the people who skipped the question as non-users</span></label>
+    <div id="skipread"></div></div>
+
+  <form id="form" autocomplete="off">
+    <div class="page">
+      <div class="step">Stack Overflow Developer Survey 2025 · question 1 of 3</div>
+      <p class="q">How many years of professional work experience do you have?</p>
+      <p class="hint">Please round to the nearest whole number, excluding any decimal points. <mark>If your answer is '0', please leave blank.</mark></p>
+      <input type="number" name="years" min="0" max="50" step="1" aria-label="Years of professional work experience">
+      <p class="twist" id="twist"></p>
+      <div class="row"><button type="button" class="next0">Next</button></div>
+    </div>
+    <div class="page">
+      <div class="step">question 2 of 3</div>
+      <p class="q">Which of the following describes your current job or the job you had for the most time in the past year?</p>
+      <p class="hint">Or the job you want.</p>
+      <div class="roles"></div>
+      <div class="row"><button type="button" class="next1">Next</button></div>
+    </div>
+    <div class="page">
+      <div class="step">question 3 of 3</div>
+      <p class="q">Where do you live?</p>
+      <div class="countries"></div>
+      <div class="row"><button type="submit" class="add">Add my row</button><span class="hint" style="margin:0">Your answers stay in this browser.</span></div>
+    </div>
+  </form>
+  <div id="ending">
+    <div class="step">Stack Overflow Developer Survey · next year · question 1</div>
+    <p class="q">How many years of professional work experience do you have?</p>
+    <p class="hint">Please round to the nearest whole number, excluding any decimal points. If your answer is '0', please leave blank.</p>
+    <input type="number" id="nextyear" min="0" max="50" step="1" aria-label="Next year's answer">
+    <div id="endout"></div>
+  </div>
+  <div id="credit">Data: Stack Overflow Annual Developer Survey 2023–2025, Stack Exchange Inc., ODbL 1.0</div>
+</div>
+<nav id="nav" aria-label="Chapters"></nav>
+<div id="card" hidden><b></b><span></span></div>
+<div id="hint">drag to look around · hover a light to meet that person · click it to follow them · double-click to reset</div>
+<div id="space"></div>
+<div id="notes"></div>
+<div id="notice" hidden></div>
+<div id="small" hidden>This world is drawn for a window of at least 1280 × 720.</div>
+<script src="js/vendor/d3.v7.9.0.min.js"></script>
+<script type="module" src="js/cinema/main.js"></script>
+</body>
+</html>

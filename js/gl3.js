@@ -34,6 +34,7 @@ uniform vec3 uDof;              // focus depth, aperture (world), max blur (stag
 uniform vec2 uFog;              // start depth, density
 uniform vec2 uSpot;             // spotlight country (0 = off), alpha outside it
 uniform vec2 uLight;            // x: 0 = sizes follow the world (charts), 1 = point lights; y: reference depth
+uniform vec4 uWater;            // x: 1 = draw the reflection, y: ground height, z: reflection strength, w: time (s)
 out vec2 vP;
 flat out vec4 vShape;           // a, r, ring, halo  (stage px)
 flat out float vSoft;           // edge softness (stage px)
@@ -61,6 +62,9 @@ void main() {
   vec3 n = vec3(-d.y, d.x, 0.);
   vec3 c = (A.xyz + B.xyz) * .5 + n * (hash(i) - .5) * uArc - vec3(0., 1., 0.) * length(d) * uLift * (.4 + hash(i + 77));
   vec3 w = mix(mix(A.xyz, c, e), mix(c, B.xyz, e), e);
+  // reflection in the wet ground: the same light mirrored below it, dimmer, blurred and rippling
+  bool mirror = uWater.x > .5;
+  if (mirror) w.y = 2. * uWater.y - w.y;
 
   vec4 col = mix(uCol[sa], uCol[sb], e);
   vec4 shA = uShp[sa], shB = uShp[sb];
@@ -77,15 +81,17 @@ void main() {
 
   vec3 rel = w - uE;
   float depth = dot(rel, uF);
+  if (mirror) col.a *= uWater.z;
   if (depth < 2. || col.a < .002) { gl_Position = vec4(2., 2., 2., 1.); return; }
   float s = uFocal / depth;                               // stage px per world unit here
   vec2 sp = vec2(960., 540.) + vec2(dot(rel, uR), dot(rel, uU)) * s;
+  if (mirror) sp.x += sin(depth * .013 + uWater.w * 1.4 + sp.y * .09) * (1.2 + 900. / depth);
   // a point light keeps its designed size at the reference depth and grows only as the square root nearer
   float rLight = min(rw * uFocal / uLight.y * sqrt(uLight.y / depth), 9.);
   float r = mix(rw * s, rLight, uLight.x), a = aw * s;
 
   // depth of field: same light spread over a larger disc
-  float coc = min(uDof.z, uDof.y * uFocal * abs(1. / uDof.x - 1. / depth));
+  float coc = min(uDof.z, uDof.y * uFocal * abs(1. / uDof.x - 1. / depth)) + (mirror ? 2.5 : 0.);
   float R = sqrt(r * r + coc * coc);
   col.a *= (r * r + .02) / (R * R + .02);
   // fog
@@ -124,6 +130,36 @@ void main() {
   if (o.r + o.g + o.b + o.a < .002) discard;
 }`;
 
+/* Post-processing. The dots are drawn into a texture; its bright parts are blurred at half and quarter
+   size and added back as light (bloom). Everything stays premultiplied, so added light shows over the CSS sky. */
+const QV = `#version 300 es
+out vec2 vUV;
+void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vUV = p; gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
+const BRIGHT = `#version 300 es
+precision highp float;
+uniform sampler2D uT; uniform float uTh;
+in vec2 vUV; out vec4 o;
+void main() { vec4 c = texture(uT, vUV); float l = max(c.r, max(c.g, c.b)); o = c * smoothstep(uTh, uTh + .3, l); }`;
+const BLUR = `#version 300 es
+precision highp float;
+uniform sampler2D uT; uniform vec2 uDir;
+in vec2 vUV; out vec4 o;
+void main() {
+  vec4 c = texture(uT, vUV) * .2270270270;
+  c += (texture(uT, vUV + uDir * 1.3846153846) + texture(uT, vUV - uDir * 1.3846153846)) * .3162162162;
+  c += (texture(uT, vUV + uDir * 3.2307692308) + texture(uT, vUV - uDir * 3.2307692308)) * .0702702703;
+  o = c;
+}`;
+const COMP = `#version 300 es
+precision highp float;
+uniform sampler2D uS, uB1, uB2; uniform vec2 uK;
+in vec2 vUV; out vec4 o;
+void main() {
+  vec4 s = texture(uS, vUV);
+  vec3 add = texture(uB1, vUV).rgb * uK.x + texture(uB2, vUV).rgb * uK.y;
+  o = vec4(s.rgb + add, s.a);
+}`;
+
 export const TEX_W = 512;
 export const FOCAL = 2015;        // 540 / tan(15 deg): a 30 degree vertical field of view
 
@@ -133,8 +169,38 @@ export function createWorld(canvas, count) {
   const prog = program(gl, VS, FS);
   const loc = {};
   ['uPA', 'uPB', 'uSA', 'uSB', 'uMeta', 'uW', 'uK', 'uSpread', 'uArc', 'uLift', 'uRS', 'uE', 'uR', 'uU', 'uF', 'uFocal',
-    'uFit', 'uDev', 'uCol', 'uShp', 'uLineH', 'uLineMax', 'uDof', 'uFog', 'uSpot', 'uLight']
+    'uFit', 'uDev', 'uCol', 'uShp', 'uLineH', 'uLineMax', 'uDof', 'uFog', 'uSpot', 'uLight', 'uWater']
     .forEach(n => { loc[n] = gl.getUniformLocation(prog, n); });
+  const pBright = program(gl, QV, BRIGHT), pBlur = program(gl, QV, BLUR), pComp = program(gl, QV, COMP);
+  const U = (p, n) => gl.getUniformLocation(p, n);
+  // render targets, rebuilt when the canvas size changes
+  let targets = null;
+  function target(w, h) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    return { t, fb, w, h };
+  }
+  function ensureTargets(w, h) {
+    if (targets && targets.w === w && targets.h === h) return;
+    if (targets) for (const x of targets.list) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.fb); }
+    const scene = target(w, h), h1 = target(w >> 1, h >> 1), h2 = target(w >> 1, h >> 1),
+      q1 = target(w >> 2, h >> 2), q2 = target(w >> 2, h >> 2);
+    targets = { w, h, scene, h1, h2, q1, q2, list: [scene, h1, h2, q1, q2] };
+  }
+  function pass(p, dst, tex, setup) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.fb : null);
+    gl.viewport(0, 0, dst ? dst.w : canvas.width, dst ? dst.h : canvas.height);
+    gl.useProgram(p);
+    tex.forEach(([t, name], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U(p, name), i); });
+    setup && setup();
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
   const rows = Math.ceil(count / TEX_W);
   const vao = gl.createVertexArray();
 
@@ -162,7 +228,8 @@ export function createWorld(canvas, count) {
     },
     meta(data) { if (meta) gl.deleteTexture(meta); meta = tex(data, 4); },
     /* f: { a, b, k, spread, arc, lift, rs: [ra, rb], cam: {e, r, u, f}, styles, dof: [focus, aperture, max],
-            fog: [start, density], spot, light: [mode, reference depth], n } */
+            fog: [start, density], spot, light: [mode, reference depth], water: [ground y, strength],
+            bloom: [strength, threshold], n } */
     draw(f) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const W = canvas.clientWidth, H = canvas.clientHeight;
@@ -170,6 +237,8 @@ export function createWorld(canvas, count) {
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       }
       const s = Math.min(W / 1920, H / 1080), ox = (W - 1920 * s) / 2, oy = (H - 1080 * s) / 2;
+      ensureTargets(canvas.width, canvas.height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, targets.scene.fb);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -198,7 +267,30 @@ export function createWorld(canvas, count) {
       gl.uniform2f(loc.uFog, ...(f.fog || [1e9, 0]));
       gl.uniform2f(loc.uSpot, ...(f.spot || [0, 1]));
       gl.uniform2f(loc.uLight, ...(f.light || [0, 2000]));
+      const water = f.water || [0, 0];                     // [ground height, reflection strength]
+      const now = performance.now() / 1000;
+      if (water[1] > 0) {
+        gl.uniform4f(loc.uWater, 1, water[0], water[1], now);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.n ?? count);
+      }
+      gl.uniform4f(loc.uWater, 0, water[0], 1, now);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.n ?? count);
+
+      // bloom: bright parts, blurred at half and quarter size, added back as light
+      gl.disable(gl.BLEND);
+      const [bk, th] = f.bloom || [0, .5];
+      const T = targets;
+      if (bk > 0) {
+        pass(pBright, T.h1, [[T.scene.t, 'uT']], () => gl.uniform1f(U(pBright, 'uTh'), th));
+        pass(pBlur, T.h2, [[T.h1.t, 'uT']], () => gl.uniform2f(U(pBlur, 'uDir'), 1 / T.h1.w, 0));
+        pass(pBlur, T.h1, [[T.h2.t, 'uT']], () => gl.uniform2f(U(pBlur, 'uDir'), 0, 1 / T.h1.h));
+        pass(pBlur, T.q1, [[T.h1.t, 'uT']], () => gl.uniform2f(U(pBlur, 'uDir'), 1.5 / T.h1.w, 0));
+        pass(pBlur, T.q2, [[T.q1.t, 'uT']], () => gl.uniform2f(U(pBlur, 'uDir'), 0, 1.5 / T.q1.h));
+        pass(pBlur, T.q1, [[T.q2.t, 'uT']], () => gl.uniform2f(U(pBlur, 'uDir'), 2 / T.q1.w, 0));
+        pass(pBlur, T.q2, [[T.q1.t, 'uT']], () => gl.uniform2f(U(pBlur, 'uDir'), 0, 2 / T.q1.h));
+      }
+      pass(pComp, null, [[T.scene.t, 'uS'], [T.h1.t, 'uB1'], [T.q2.t, 'uB2']],
+        () => gl.uniform2f(U(pComp, 'uK'), bk * .9, bk * 1.6));
     }
   };
 }
