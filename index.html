@@ -125,6 +125,31 @@ b{font-weight:600;color:var(--navy)}
 #ldet .lab{font:500 17px/22px var(--sans);display:flex;justify-content:space-between}
 #ldet .note{font:400 14px/20px var(--mono);color:var(--mute);margin-top:6px}
 #ldet .x{position:absolute;right:14px;top:10px;font:400 22px var(--sans);color:var(--mute);cursor:pointer;background:none;border:0}
+/* your branch: the git config card (Your turn, and anywhere as a popover) and the branch list on the rail */
+.cfgcard{position:relative;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:18px 22px 20px;box-shadow:0 10px 30px rgba(31,35,40,.08)}
+.cfgst{font:500 15px/20px var(--mono);color:var(--mute)}
+.cfgst b{color:var(--orange);font-weight:700}
+.cfgti{font:700 24px/31px var(--sans);letter-spacing:-.015em;margin:6px 0 2px;color:var(--navy)}
+.cfgl{display:block;margin-top:14px}
+.cfgl>span:first-child{display:block;font:500 14px/18px var(--mono);color:var(--mute);margin-bottom:6px}
+.cfgw{position:relative;display:block;height:50px}
+.cfgw:after{content:"▾";position:absolute;right:16px;top:0;line-height:50px;font-size:14px;color:#7a7d85;pointer-events:none}
+.cfgs{position:absolute;inset:0;width:100%;height:100%;-webkit-appearance:none;appearance:none;border:1.5px solid #d0d7de;border-radius:8px;background:#fff;font:400 20px var(--sans);padding:0 40px 0 14px;color:var(--navy);cursor:pointer;outline:none}
+.cfgs:hover{border-color:#8c959f}
+.cfgs:focus-visible{border-color:var(--blue);box-shadow:0 0 0 3px rgba(9,105,218,.2)}
+.cfgn{margin-top:14px;font-size:16px;line-height:23px;color:#4a4f5c}
+.cfgn button,.cfgx{font:600 15px/22px var(--mono);color:var(--orange);background:#fff;border:1.5px solid currentColor;border-radius:999px;padding:2px 12px;cursor:pointer}
+.cfgn button{margin-top:10px}
+#cfgBack{position:absolute;inset:0;z-index:91;background:transparent;display:none}
+#cfgPop{position:absolute;left:1436px;top:222px;width:440px;z-index:92;display:none}     /* beside the chart, so its marker can be seen moving */
+#cfgPop .cfgcard{box-shadow:0 24px 70px rgba(31,35,40,.35)}
+#cfgPop .cfgx{position:absolute;right:18px;top:16px}
+body.cfg #cfgBack,body.cfg #cfgPop{display:block}
+#blist{position:absolute;left:20px;top:82px;z-index:41;font:500 14px/22px var(--mono);opacity:0}
+#blist button{display:block;border:0;background:none;padding:0 4px;margin:0;font:inherit;color:var(--mute);cursor:pointer;text-align:left;white-space:pre;border-radius:4px}
+#blist button:hover,#blist button:focus-visible{background:var(--tint);color:var(--navy);outline:none}
+#blist button.cur{color:var(--orange);font-weight:700}
+#glog .cta{color:var(--orange)} #glog .cta:hover{text-decoration:underline}
 /* heatmap legend, GitHub contribution style */
 .hleg{position:absolute;right:0;top:0;display:flex;align-items:center;gap:6px;letter-spacing:0;font-size:15px;color:#8a8d95}
 .hleg i{display:block;width:18px;height:18px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(31,35,40,.08)}
@@ -151,7 +176,7 @@ body.pal #palBack,body.pal #pal{display:block}
   border-radius:6px;padding:0 10px;white-space:nowrap;pointer-events:none;opacity:0;z-index:41;transition:opacity .15s}
 #railTip .sha{color:#9a6700;margin-right:8px}
 /* the ending: the story's own git log */
-#glog{font:400 19px/30px var(--mono);color:var(--navy);white-space:pre}
+#glog{font:400 19px/27px var(--mono);color:var(--navy);white-space:pre}
 #glog .sha{color:#9a6700} #glog .g{color:var(--mute2)} #glog .ref{color:var(--orange);font-weight:600}
 .lrow{cursor:pointer}
 </style>
@@ -251,7 +276,7 @@ body.pal #palBack,body.pal #pal{display:block}
   <div id="amHalo" class="abs" style="border-radius:50%;background:#f2decc"></div>
   <div id="amDot" class="abs" style="border-radius:50%;background:#db5900;border:2px solid #fff"></div>
   <div id="amTxt" class="abs mono" style="font-size:22px;line-height:28px;color:var(--navy);white-space:nowrap"><span class="pn">Alex</span></div>
-  <div id="amTag" class="tag" style="font-size:17px"><span class="pn">Alex</span></div>
+  <div id="amTag" class="tag" style="font-size:17px"><span class="hn">Alex</span></div>
 </div>
 
 <!-- ============ S6 BARS ============ -->
@@ -348,11 +373,8 @@ body.pal #palBack,body.pal #pal{display:block}
   <div class="h2 serif" data-t="137.4">See where you are</div>
   <div class="sub" data-t="137.75"><span class="scope" data-scope="bars"></span> · SHARE OF RESPONDENTS WHO REPORTED A ROLE</div>
   <div id="ybars"></div>
-  <div data-t="138.0">
-    <div class="flab" style="left:1440px;top:300px">YOUR ROLE</div>
-    <div class="selw" style="left:1440px;top:326px;width:336px"><select class="sel" id="selRole" aria-label="Your role, or the role you want"></select></div>
-    <div class="abs" style="left:1440px;top:406px;width:336px;font-size:20px;line-height:30px;color:#4a4f5c">The role you have, or the one you want.</div>
-  </div>
+  <!-- the peer locator's fill-in, as git config: filling it in starts the reader's own branch -->
+  <div id="cfgHere" class="abs" data-t="138.0" style="left:1420px;top:246px;width:380px"></div>
   <div id="yrole" class="abs" data-t="139.6" style="left:144px;top:812px;width:1360px;font-size:22px;line-height:34px;color:#4a4f5c"></div>
   <div class="abs arrow" data-t="141.2" style="left:144px;top:990px">→ Now add your experience.</div>
 </div>
@@ -364,8 +386,8 @@ body.pal #palBack,body.pal #pal{display:block}
   <div class="sub" data-t="147.35"><span class="scope" data-scope="heat"></span> · % OF EACH ROLE IN EACH EXPERIENCE BAND</div>
   <div id="heat2"></div>
   <div data-t="148.9">
-    <div class="flab" style="left:145px;top:858px">YOUR EXPERIENCE</div>
-    <div class="selw" style="left:145px;top:884px;width:300px"><select class="sel" id="selExp" aria-label="Your years of professional work experience"></select></div>
+    <div class="flab" id="expLab" style="left:145px;top:858px">YOUR EXPERIENCE</div>
+    <div class="selw" style="left:145px;top:884px;width:300px"><select class="sel" id="selExp" data-cfg="exp" aria-label="Your years of professional work experience"></select></div>
     <div id="pbig" class="abs serif" style="left:500px;top:860px;font-size:96px;line-height:100px;color:var(--orange);font-weight:500">0%</div>
     <div id="pdesc" class="abs" style="left:740px;top:872px;width:1036px;font-size:22px;line-height:36px;color:#4a4f5c"></div>
   </div>
@@ -373,20 +395,23 @@ body.pal #palBack,body.pal #pal{display:block}
 
 <!-- ============ S13 END ============ -->
 <div class="scene" id="s13" data-a="156.9" data-b="9999">
-  <div class="abs mono" data-t="157.0" style="left:470px;top:70px;font-size:17px;color:var(--mute)">$ git log --oneline --graph <span class="pn">alex</span></div>
+  <div class="abs mono" data-t="157.0" style="left:470px;top:70px;font-size:17px;color:var(--mute)">$ git log --oneline --graph <span class="bn">alex</span></div>
   <div id="glog" class="abs" style="left:470px;top:104px"></div>
-  <div class="abs serif" data-t="159.2" style="left:0;width:1920px;text-align:center;top:452px;font-size:28px;line-height:46px;font-weight:600">“Start with a role you can grow into, build skills that matter today, and stay<br>ready for the technologies of tomorrow.”</div>
-  <div class="abs mono" data-t="159.6" style="left:0;width:1920px;text-align:center;top:600px;font-size:16px;letter-spacing:.2em;color:#6b6e78">DEVELOPERS LIKE YOU</div>
-  <div class="abs serif" data-t="159.8" style="left:0;width:1920px;text-align:center;top:640px;font-size:98px;line-height:108px">Where Do We Stand?</div>
-  <div class="abs" data-t="160.05" style="left:0;width:1920px;text-align:center;top:763px;font-size:27px;line-height:36px;color:#4a4f5c">Understand what developers like you are doing.</div>
-  <div class="abs mono" data-t="160.3" style="left:0;width:1920px;text-align:center;top:846px;font-size:19.5px;line-height:26px;color:var(--navy)">Corrine Xiang · Andy Chen · Clovis Zhu</div>
-  <div class="abs mono" data-t="160.5" style="left:0;width:1920px;text-align:center;top:886px;font-size:16.5px;line-height:22px;color:#8a8d95">CSC316 · Data: Stack Overflow Developer Survey, 2023–2025 · ODbL 1.0</div>
+  <div class="abs serif" data-t="159.2" style="left:0;width:1920px;text-align:center;top:502px;font-size:28px;line-height:46px;font-weight:600">“Start with a role you can grow into, build skills that matter today, and stay<br>ready for the technologies of tomorrow.”</div>
+  <div class="abs mono" data-t="159.6" style="left:0;width:1920px;text-align:center;top:650px;font-size:16px;letter-spacing:.2em;color:#6b6e78">DEVELOPERS LIKE YOU</div>
+  <div class="abs serif" data-t="159.8" style="left:0;width:1920px;text-align:center;top:690px;font-size:98px;line-height:108px">Where Do We Stand?</div>
+  <div class="abs" data-t="160.05" style="left:0;width:1920px;text-align:center;top:813px;font-size:27px;line-height:36px;color:#4a4f5c">Understand what developers like you are doing.</div>
+  <div class="abs mono" data-t="160.3" style="left:0;width:1920px;text-align:center;top:896px;font-size:19.5px;line-height:26px;color:var(--navy)">Corrine Xiang · Andy Chen · Clovis Zhu</div>
+  <div class="abs mono" data-t="160.5" style="left:0;width:1920px;text-align:center;top:936px;font-size:16.5px;line-height:22px;color:#8a8d95">CSC316 · Data: Stack Overflow Developer Survey, 2023–2025 · ODbL 1.0</div>
 </div>
 
 <!-- the commit graph: one commit per chapter, HEAD is where the reader is; click a commit to go there -->
 <svg id="rail" width="1920" height="1080"></svg>
 <div id="railTip"></div>
 <div id="hc" role="status" aria-live="polite"></div>
+<div id="blist" aria-label="Branches"></div>
+<div id="cfgBack"></div>
+<div id="cfgPop" role="dialog" aria-label="Your branch"></div>
 <div id="keys"><kbd>j</kbd><kbd>k</kbd> commits &nbsp;·&nbsp; <kbd>⌘K</kbd> command palette &nbsp;·&nbsp; hover any mark</div>
 
 <!-- country switch: one setting for every chart from chapter 1 to the end -->
@@ -529,11 +554,11 @@ function applyPersona() {
   [q.role, q.years, q.learned, q.langs, q.edu, q.country].forEach((v, i) => { $('fv' + i).textContent = v; });
   $('pkind').textContent = q.kind; $('phr').textContent = q.phrase;
   setCountry(q.country, true);               // the story looks at the picked person's country until the reader changes it
-  setLocator(q.heat ? q.heat[0] : 0, q.heat ? q.heat[1] : 0, true);
+  applyHead(true);
 }
 function pick(i) {
   if (!(cur > 9.9 && cur < 13.2)) return;
-  picked = i; hoverI = -1; applyPersona(); dirty = true;
+  picked = i; hoverI = -1; onYou = false; applyPersona(); dirty = true;     // a new file: HEAD goes back to that person
   window.scrollTo({ top: scrollAtTime(12.95), behavior: 'smooth' });
 }
 const acard = $('acard'), phc = $('phc'), selL = $('selL'), ahead = $('ahead'), arows = [...document.querySelectorAll('.arow')], hlrow = $('hlrow'), phr = $('phr'), meet = $('meet');
@@ -603,7 +628,7 @@ const rings = $('rings'), every = $('every');
 const am = $('am'), amHalo = $('amHalo'), amDot = $('amDot'), amTxt = $('amTxt'), amTag = $('amTag');
 const GX = g => 360 + 300 * g;
 const ROOMN = DATA.roomCounts;
-function alexSlot() { const g = P0().room; const row = g === 0 ? Math.min(9, Math.floor((ROOMN[0] - 6) / 12)) : Math.floor(ROOMN[g] / 12 / 2); return { x: GX(g) - 82.5 + 15 * 5, y: 885 - 15 * row }; }
+function alexSlot() { const g = head().room; const row = g === 0 ? Math.min(9, Math.floor((ROOMN[0] - 6) / 12)) : Math.floor(ROOMN[g] / 12 / 2); return { x: GX(g) - 82.5 + 15 * 5, y: 885 - 15 * row }; }
 function s3(t) {
   const ri = eo(P(t, 25.45, .6)), ro = eo(P(t, 29.5, .7));
   rings.style.opacity = ri * (1 - ro);
@@ -686,7 +711,7 @@ const B = bdef.map(([lab, key, y], i) => {
 });
 function scopeS6(s) { $('otherPct').textContent = '~' + Math.round(s.bars.other) + '%'; }
 const bRing = el(`<div class="abs" style="left:1298px;top:338px;width:21px;height:21px;border-radius:50%;border:2.5px solid #fff"></div>`, bars);
-const bTag = el(`<div class="tag" style="left:1281px;top:273px"><span class="pn">Alex</span></div>`, bars);
+const bTag = el(`<div class="tag" style="left:1281px;top:273px"><span class="hn">Alex</span></div>`, bars);
 function s6(t) {
   const out = eo(P(t, 60.15, .55));
   B.forEach(b => {
@@ -700,9 +725,9 @@ function s6(t) {
     const val = v * k;
     b.nv.textContent = val.toFixed(1) + '%';
     b.nv.style.opacity = P(t, 49.5 + b.i * .34, .3) * (k < .05 ? .4 : 1);
-    b.br.style.background = b.i === P0().bar ? 'var(--orange)' : 'var(--navy)';
+    b.br.style.background = b.i === head().bar ? 'var(--orange)' : 'var(--navy)';
   });
-  const pb = P0().bar;
+  const pb = head().bar;
   if (pb >= 0) {
     const bx = 450 + V.bars[B[pb].key] / BMAX * 906 - 33, by = bdef[pb][2];
     bRing.style.left = (bx - 10.5) + 'px'; bRing.style.top = (by - 9) + 'px'; bRing.style.display = 'block';
@@ -752,7 +777,7 @@ const box1 = el(`<div class="box" style="left:${hx(HC[0]) - 7}px;top:${hy(HR[0])
 const box2 = el(`<div class="box" style="top:${hy('Architect') - 6}px;width:${hx.bandwidth() + 12}px;height:${hy.bandwidth() + 12}px"></div>`, heat);
 const hRing = el(`<div class="abs" style="left:553px;top:307px;width:22px;height:22px;border-radius:50%;border:2.5px solid #fff"></div>`, heat);
 const hRingDot = el(`<div class="abs" style="left:553px;top:307px;width:22px;height:22px;border-radius:50%;background:#e07a2a;border:2.5px solid #fff;opacity:0"></div>`, heat);
-const hTag = el(`<div class="tag" style="left:579px;top:268px"><span class="pn">Alex</span></div>`, heat);
+const hTag = el(`<div class="tag" style="left:579px;top:268px"><span class="hn">Alex</span></div>`, heat);
 const cap1 = $('cap1'), cap2 = $('cap2');
 function scopeS7(s) {
   const H = s.heat, fe = H.pct[HR.indexOf('Front-end')][0], fs = H.pct[HR.indexOf('Full-stack')][0];
@@ -782,7 +807,7 @@ function s7(t) {
     o.c.style.transform = `scale(${lerp(.92, 1, k)})`;
   });
   op(box1, ph1); op(box2, ph2);
-  const hc = P0().heat;
+  const hc = head().heat;
   if (hc) {
     const x0 = hx(HC[hc[1]]), y0 = hy(HR[hc[0]]);
     [hRing, hRingDot].forEach(e => { e.style.left = (x0 + 118) + 'px'; e.style.top = (y0 + 7) + 'px'; e.style.display = 'block'; });
@@ -832,7 +857,7 @@ const PP = ppSel.nodes().map((node, i) => {
 });
 let pPeak = 0, pLast = PXL.length - 1;        // band with the highest median; last band with 30+ answers
 const pAH = sv('circle', { r: 19, fill: '#f2decc' }, payG.node()), pAD = sv('circle', { r: 9, fill: '#db5900', stroke: '#fff', 'stroke-width': 2 }, payG.node());
-const pTag = el(`<div class="tag" style="left:0;top:0"><span class="pn">Alex</span></div>`, $('s8'));
+const pTag = el(`<div class="tag" style="left:0;top:0"><span class="hn">Alex</span></div>`, $('s8'));
 const pn1 = $('pn1'), pn2 = $('pn2'), payKey = $('payKey'), payAll = $('payAll');
 DATA.countries.slice(1).forEach(c => el(`<button class="chip" type="button">${c}</button>`, $('payChips')).addEventListener('click', () => setCountry(c, false)));
 function scopeS8(s) {
@@ -885,7 +910,7 @@ function s8(t) {
   });
   pClip.setAttribute('width', 1500 * eio(P(t, 81.85, .8)));
   // Alex along median line
-  const s0 = P0().pay, s1e = s0 < pPeak ? pPeak : s0;
+  const s0 = head().pay, s1e = s0 < pPeak ? pPeak : s0;
   const s = lerp(s0, s1e, eio(P(t, 82.75, 2.4 * Math.max(.4, (s1e - s0) / 4))));
   const last = PXL.length - 1, j = Math.min(last - 1, Math.floor(s)), f = s - j, j2 = Math.min(last, j + 1);
   const ax = lerp(PX(j), PX(j2), f), ay = lerp(PY(PD[j][0]), PY(PD[j2][0]), f);
@@ -1042,12 +1067,12 @@ const RLB = [
   [1149, 657, 'Develop expertise', 'JS · SQL · Python → Rust · Go'],
   [1530, 311, 'Advanced role', 'e.g. solution architect']].map(([x, y, h, s]) => el(`<div class="abs" style="left:${x}px;top:${y}px;white-space:nowrap"><div class="serif" style="font-size:32px;line-height:36px">${h}</div><div class="mono" style="font-size:19px;line-height:24px;color:#6b6e78;margin-top:10px;letter-spacing:.02em">${s}</div></div>`, rmlab));
 const rAH = sv('circle', { r: 19, fill: '#f2decc' }, rm), rAD = sv('circle', { r: 9, fill: '#db5900', stroke: '#fff', 'stroke-width': 2 }, rm);
-const rTag = el(`<div class="tag"><span class="pn">Alex</span></div>`, $('s11'));
+const rTag = el(`<div class="tag"><span class="hn">Alex</span></div>`, $('s11'));
 function s11(t) {
   rGray.setAttribute('opacity', eo(P(t, 123.75, .6)));
   const k = eio(P(t, 124.65, 4.7)), L = RL * k;
   rDark.setAttribute('stroke-dashoffset', RL - L);
-  const p = rDark.getPointAtLength(L);
+  const p = rDark.getPointAtLength(onYou ? Math.min(L, MS[stageOf(mine.c)].L) : L);     // on your branch HEAD stops at your stage
   const ak = eo(P(t, 124.25, .45));
   [rAH, rAD].forEach(c => { c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('opacity', ak); });
   rTag.style.left = (p.x - rTag.offsetWidth / 2) + 'px'; rTag.style.top = (p.y - 62) + 'px';
@@ -1065,12 +1090,12 @@ function invE(y) { let lo = 0, hi = 1; for (let n = 0; n < 30; n++) { const m = 
    The reader in two charts they have already seen. Page 1: their role among the five roles (bars as in
    chapter 1, same scale). Page 2: their cell in the heatmap (as in chapter 2, same colours). Both start at
    the picked card and follow the country switch. */
-const pbig = $('pbig'), pdesc = $('pdesc'), selRole = $('selRole'), selExp = $('selExp'), yrole = $('yrole');
-HR.forEach((r, i) => selRole.add(new Option(r, i)));
+const pbig = $('pbig'), pdesc = $('pdesc'), selExp = $('selExp'), yrole = $('yrole');
 HC.forEach((c, i) => selExp.add(new Option(c + ' years', i)));
 const NOUN = ['full-stack developers', 'back-end developers', 'front-end developers', 'architects', 'enterprise / desktop developers'];
 const RANK = ['', 'most common', '2nd most common', '3rd most common', '4th most common', 'least common'];
-let youR = 0, youC = 0;                      // the reader's role (heatmap row) and experience band (column)
+let youR = 0, youC = 0;                      // the role row and experience column the last section shows (HEAD's)
+let mine = null, onYou = false, forkAt = -1;   // the reader's own branch: {r, c} once filled in; HEAD on it; the commit it starts from
 // page 1: five bars in heatmap order, so a role sits in the same row on both pages
 const ybars = $('ybars'), YW = 820, YY = i => 345 + i * 96;
 const YB = HR.map((r, i) => ({
@@ -1081,11 +1106,11 @@ const YB = HR.map((r, i) => ({
   nv: el(`<div class="abs serif" style="top:${YY(i) - 24}px;font-size:34px;line-height:48px">0%</div>`, ybars)
 }));
 const yRing = el(`<div class="abs" style="width:21px;height:21px;border-radius:50%;border:2.5px solid #fff"></div>`, ybars);
-const yTag = el(`<div class="tag">You</div>`, ybars);
+const yTag = el(`<div class="tag"><span class="hn">you</span></div>`, ybars);
 // page 2: the heatmap again, with the reader's cell outlined
 const G2 = heatGrid($('heat2'));
 const yBox = el(`<div class="box" style="width:${hx.bandwidth() + 12}px;height:${hy.bandwidth() + 12}px"></div>`, $('heat2'));
-const yTag2 = el(`<div class="tag">You</div>`, $('heat2'));
+const yTag2 = el(`<div class="tag"><span class="hn">you</span></div>`, $('heat2'));
 const whereIn = () => country === ALL ? '' : ' in ' + (/^United/.test(country) ? 'the ' : '') + country;
 function descFor(r, c) {                     // the location is the story-wide country setting
   const blk = S1.heat, n = blk.n[r], row = blk.pct[r].map(Math.round);
@@ -1099,7 +1124,7 @@ function descFor(r, c) {                     // the location is the story-wide c
 }
 let locTarget = 0, locAnim = 0, locShown = true;
 function setLocator(r, c, instant) {
-  youR = r; youC = c; selRole.value = r; selExp.value = c;
+  youR = r; youC = c; syncCfg();
   const blk = S1.heat;
   locShown = blk.shown[r];
   locTarget = locShown ? Math.round(blk.pct[r][c]) : 0; if (instant) locAnim = locTarget;
@@ -1109,8 +1134,6 @@ function setLocator(r, c, instant) {
     + `<div style="margin-top:8px">The ${RANK[rank]} of these five roles.</div>`;
   dirty = true;
 }
-selRole.addEventListener('change', () => setLocator(+selRole.value, youC, false));
-selExp.addEventListener('change', () => setLocator(youR, +selExp.value, false));
 function scopeS12() { labelGrid(G2, S1.heat); setLocator(youR, youC, false); }
 function s12(t) {                            // page 1: your role
   YB.forEach(b => {
@@ -1159,7 +1182,7 @@ const COMMITS = [
   { t: 76.95, id: 's8', msg: 'ch3: experience and pay' },
   { t: 93.2, id: 's9', msg: 'ch4: use versus interest' },
   { t: 108.1, id: 's10', msg: 'ch5: the rise of AI' },
-  { t: 123.0, id: 's11', msg: 'merge: the roadmap', merge: true },
+  { t: 123.0, id: 's11', msg: 'aha: the roadmap' },
   { t: 137.1, id: 's12', msg: 'you: see where you are' },
   { t: 156.9, id: 's13', msg: 'tag: v1.0 where do we stand?' }
 ].map(c => ({ ...c, sha: sha(c.msg) }));
@@ -1177,7 +1200,7 @@ document.querySelectorAll('.chap').forEach(e => {
   const scene = e.closest('.scene'), c = COMMITS.filter(c => c.id === scene.id || (scene.id === 's12b' && c.id === 's12'))[0] || COMMITS[0];
   const label = chapName[e.textContent.trim()] || e.textContent.trim().toLowerCase();
   e.style.color = '';
-  e.innerHTML = `<span class="sha">${c.merge ? 'merge' : 'commit'} ${c.sha}</span> · ${label}<span class="ref">HEAD → <span class="pn">Alex</span></span>`;
+  e.innerHTML = `<span class="sha">commit ${c.sha}</span> · ${label}<span class="ref">HEAD → <span class="hn">Alex</span></span>`;
 });
 // the "→" lines become the next checkout
 const NEXT = { s6: 'ch2', s7: 'ch3', s8: 'ch4', s10: 'roadmap', s11: 'your-turn', s12: 'experience' };
@@ -1192,18 +1215,21 @@ const RX = 64, RY0 = 150, RY1 = 930;
 const ry = i => RY0 + (RY1 - RY0) * i / (COMMITS.length - 1);
 const railBase = sv('line', { x1: RX, x2: RX, y1: RY0, y2: RY1, stroke: '#d0d7de', 'stroke-width': 2 }, rail);
 const railDone = sv('line', { x1: RX, x2: RX, y1: RY0, y2: RY0, stroke: '#1f2328', 'stroke-width': 2.5 }, rail);
-// the roadmap is a merge: a side branch leaves at chapter 1 and comes back at the aha
-const mi = COMMITS.findIndex(c => c.merge), bi = COMMITS.findIndex(c => c.id === 's6');
-const branch = sv('path', { d: `M${RX},${ry(bi)} C${RX + 22},${ry(bi) + 30} ${RX + 22},${ry(mi) - 30} ${RX},${ry(mi)}`, fill: 'none', stroke: '#d0d7de', 'stroke-width': 2 }, rail);
+// the reader's own branch, drawn once they fill in the git config card (see BRANCHES)
+const RXY = RX + 30;
+const youPath = sv('path', { fill: 'none', stroke: '#d45d00', 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity: 0 }, rail);
 const nodes = COMMITS.map((c, i) => {
   const g = sv('g', { class: 'node' }, rail);
   sv('circle', { cx: RX, cy: ry(i), r: 12, fill: 'transparent' }, g);           // a larger hit area
-  const dot = sv('circle', { cx: RX, cy: ry(i), r: c.merge ? 6.5 : 5, fill: '#fff', stroke: '#1f2328', 'stroke-width': 2.5 }, g);
-  g.addEventListener('mouseenter', () => { railTip.innerHTML = `<span class="sha">${c.sha}</span>${c.msg}`; railTip.style.top = (ry(i) - 13) + 'px'; railTip.style.opacity = 1; });
+  const dot = sv('circle', { cx: RX, cy: ry(i), r: 5, fill: '#fff', stroke: '#1f2328', 'stroke-width': 2.5 }, g);
+  g.addEventListener('mouseenter', () => { railTip.innerHTML = `<span class="sha">${c.sha}</span>${c.msg}`; railTip.style.left = '96px'; railTip.style.top = (ry(i) - 13) + 'px'; railTip.style.opacity = 1; });
   g.addEventListener('mouseleave', () => { railTip.style.opacity = 0; });
   g.addEventListener('click', () => { if (picked !== null || c.t <= GATE) window.scrollTo({ top: scrollAtTime(settle(c)), behavior: 'smooth' }); });
   return { c, dot, y: ry(i) };
 });
+const youNode = sv('g', { class: 'node', opacity: 0 }, rail);           // your config commit, on your lane
+sv('circle', { cx: RXY, cy: 0, r: 12, fill: 'transparent' }, youNode);
+sv('circle', { cx: RXY, cy: 0, r: 5, fill: '#fff', stroke: '#d45d00', 'stroke-width': 2.5 }, youNode);
 const headG = sv('g', {}, rail);
 const headDot = sv('circle', { cx: RX, r: 8, fill: '#d45d00', stroke: '#fff', 'stroke-width': 2.5 }, headG);
 const headTxt = sv('text', { x: RX + 16, 'font-family': 'JetBrains Mono', 'font-size': 13, 'font-weight': 700, fill: '#d45d00' }, headG);
@@ -1213,11 +1239,14 @@ function railRender(t) {
   const a = COMMITS[i], b = COMMITS[Math.min(i + 1, COMMITS.length - 1)];
   const f = b === a ? 0 : cl((t - a.t) / (b.t - a.t));
   const y = lerp(ry(i), ry(Math.min(i + 1, COMMITS.length - 1)), eio(f));
-  headDot.setAttribute('cy', y); headTxt.setAttribute('y', y + 4.5);
+  const hX = lerp(RX, RXY, onYou ? laneK(y) : 0);                   // on your branch HEAD rides the second lane
+  headDot.setAttribute('cy', y); headDot.setAttribute('cx', hX); headTxt.setAttribute('y', y + 4.5); headTxt.setAttribute('x', hX + 16);
   railDone.setAttribute('y2', y);
   nodes.forEach((n, j) => n.dot.setAttribute('fill', j <= i ? '#1f2328' : '#fff'));
   const vis = 1 - P(t, 156.5, .8);                                  // the ending draws its own graph
   rail.style.opacity = vis; railTip.style.visibility = vis > .5 ? 'visible' : 'hidden';
+  const bv = vis * (t > GATE + .5 ? 1 : 0);                        // past the cards, a branch to switch from exists
+  blist.style.opacity = bv; blist.style.pointerEvents = bv > .5 ? 'auto' : 'none';
 }
 
 // the roadmap's stops are commits; each opens the chapter that backs it (TA: clickable roadmap stops)
@@ -1233,17 +1262,25 @@ RLB.forEach((e, i) => {
   e.addEventListener('click', openStop(i));
 });
 
-// the ending: the story's own log, newest first, with the numbers of the scope on screen
+// the ending: the story's own log, newest first, with the numbers of the scope on screen.
+// Once the reader has a branch it merges here, and its commit carries their own numbers.
 const glog = $('glog');
+function youLines() {
+  const v = V, r = mine.r, c = mine.c, where = whereIn();
+  const lines = [`config: ${HR[r]} · ${HC[c]} years · ${country === ALL ? 'all respondents' : country}`];
+  lines.push((v.heat.shown[r] ? `${Math.round(v.heat.pct[r][c])}% of ${NOUN[r]}${where} are at your stage; ` : '') + `${v.bars.roles[r].toFixed(1)}% of respondents${v.heat.shown[r] ? '' : where} are ${NOUN[r]}`);
+  if (v.pay) { const ix = payBandsOf(c).filter(i => v.pay[i].shown); if (ix.length) lines.push(`median pay at ${ix.map(i => PXL[i]).join(' / ')} years${where}: ${ix.map(i => kfmt(v.pay[i].median / 1000)).join(' / ')}`); }
+  return lines;
+}
 function glogLines() {
   const v = V, pct = x => Math.round(x) + '%', place = country === ALL ? 'all respondents' : country;
   const fe = v.heat.pct[HR.indexOf('Front-end')][0], fs = v.heat.pct[HR.indexOf('Full-stack')][0];
   const up = v.langs.filter(d => d.want > d.used).map(d => d.name), down = v.langs.filter(d => d.want < d.used).map(d => d.name);
   const pay = v.pay ? (() => { const m = v.pay.map(d => d.median / 1000); const top = d3.maxIndex(m.slice(0, v.pay.map(d => d.shown).lastIndexOf(true) + 1)); return `median pay $${Math.round(m[0])}K → $${Math.round(m[top])}K by ${PXL[top]} years`; })() : 'pay: one country at a time';
-  return [
-    [COMMITS[11], `(<span class="ref">HEAD → ${P0().name.toLowerCase()}</span>, tag: v1.0) where do we stand?`],
+  const pn = P0().name.toLowerCase();
+  const main = [
     [COMMITS[10], 'you: see where you are'],
-    [COMMITS[9], 'merge: start in front-end or full-stack, grow toward architect'],
+    [COMMITS[9], 'aha: start in front-end or full-stack, grow toward architect'],
     [COMMITS[8], `ch5: AI use ${pct(v.ai.use[0])} → ${pct(v.ai.use[2])}, trust ${pct(v.ai.trust[0])} → ${pct(v.ai.trust[2])}`],
     [COMMITS[7], `ch4: + ${up.join(', ')}   − ${down.slice(0, 3).join(', ')}${down.length > 3 ? ' …' : ''}`],
     [COMMITS[6], `ch3: ${pay}`],
@@ -1251,19 +1288,145 @@ function glogLines() {
     [COMMITS[4], `ch1: full-stack is the most common role (${v.bars.fs.toFixed(1)}%) · ${place}`],
     [COMMITS[0], 'init: the other side of the inbox']
   ];
+  if (forkAt < 0) return [{ g: '* ', c: COMMITS[11], m: `(<span class="ref">HEAD → ${pn}</span>, tag: v1.0) where do we stand?` }, ...main.map(([c, m]) => ({ g: '* ', c, m })), { cta: true }];
+  const yl = youLines();
+  const out = [
+    { g: '*   ', c: COMMITS[11], m: `(<span class="ref">HEAD → ${pn}</span>, tag: v1.0) Merge branch 'you'` },
+    { g: '|\\  ' },
+    { g: '| * ', c: { t: -1, sha: sha('you: ' + yl.join(' ')) }, m: `(<span class="ref">you</span>) ${yl[0]}`, you: true },
+    ...yl.slice(1).map(x => ({ g: '| |         ', text: x }))
+  ];
+  let joined = false;
+  main.forEach(([c, m]) => {
+    if (COMMITS.indexOf(c) > forkAt) out.push({ g: '* | ', c, m });
+    else { if (!joined) { out.push({ g: '|/  ' }); joined = true; } out.push({ g: '* ', c, m }); }
+  });
+  return out;
 }
 let glogEls = null, glogKey = '';
 function s13(t) {
-  const key = country + '|' + picked;
+  const key = [country, picked, forkAt, onYou, mine && mine.r, mine && mine.c].join('|');
   if (key !== glogKey) {
     glogKey = key;
-    glog.innerHTML = glogLines().map(([c, m]) => `<div class="lrow" data-t="${c.t}"><span class="g">* </span><span class="sha">${c.sha}</span> ${m}</div>`).join('');
+    glog.innerHTML = glogLines().map(l => l.cta ? `<div class="lrow cta" data-cta="1"><span class="g">$ </span>git checkout -b you  <span class="g"># fill in your own role, experience and country</span></div>`
+      : l.c ? `<div class="lrow"${l.you ? ' data-you="1"' : ` data-t="${l.c.t}"`}><span class="g">${l.g}</span><span class="sha">${l.c.sha}</span> ${l.m}</div>`
+      : l.text ? `<div class="lrow" data-you="1"><span class="g">${l.g}</span>${l.text}</div>`
+      : `<div><span class="g">${l.g}</span></div>`).join('');
     glogEls = [...glog.children];
-    glogEls.forEach(e => e.addEventListener('click', () => window.scrollTo({ top: scrollAtTime(+e.dataset.t + .2), behavior: 'smooth' })));
+    glogEls.forEach(e => {
+      if (e.dataset.cta || e.dataset.you) e.addEventListener('click', openCfg);
+      else if (e.dataset.t) e.addEventListener('click', () => window.scrollTo({ top: scrollAtTime(+e.dataset.t + .2), behavior: 'smooth' }));
+    });
   }
   glog.style.pointerEvents = t > 157 ? 'auto' : 'none';
   glogEls.forEach((e, i) => { const k = eo(P(t, 157.2 + i * .2, .4)); e.style.opacity = k; e.style.transform = `translateX(${(1 - k) * -12}px)`; });
 }
+
+
+/* ================= BRANCHES =================
+   The story runs on the picked respondent's branch. Filling in the git config card (Your turn, or "+ you" on the
+   rail at any time) creates the reader's own branch "you" at the commit they are on. While HEAD is on it, the
+   orange marker in every chapter shows the reader's place instead: the crowd, the bars, the heatmap cell, the
+   pay band and the roadmap stop. The branch list on the rail moves HEAD back and forth; at the end the branch
+   merges, and its commit in the log carries the reader's own numbers. */
+const span = s => { const m = String(s).match(/(\d+)\D*(\d+)?/); return [+m[1], /\+/.test(s) ? 1e9 : +(m[2] || m[1])]; };
+const payBandsOf = c => { const [a, b] = span(HC[c]); return DATA.payBands.map((p, i) => [span(p), i]).filter(([[lo, hi]]) => lo <= b && hi >= a).map(x => x[1]); };
+const payIdx = c => { const ix = payBandsOf(c); return ix.length ? d3.mean(ix) : 0; };      // 1–5 years sits between the 1–2 and 3–5 pay bands
+const stageOf = c => { const y = span(HC[c])[0]; return y < 6 ? 0 : y < 11 ? 1 : y < 21 ? 2 : 3; };   // the roadmap's four stops, by years of work
+const commitAt = t => { let i = 0; while (i < COMMITS.length - 1 && t >= COMMITS[i + 1].t) i++; return i; };
+function head() {                            // whose place the orange markers show
+  if (!onYou) return P0();
+  const dv = HEAT_DEVTYPE[HR[mine.r]], room = ROOM_ROLES.indexOf(dv);
+  return { name: 'you', room: room < 0 ? ROOM_ROLES.length : room, bar: BAR_ROLES.indexOf(dv), heat: [mine.r, mine.c], pay: payIdx(mine.c) };
+}
+function applyHead(instant) {
+  document.querySelectorAll('.hn').forEach(e => { e.textContent = onYou ? 'you' : P0().name; });
+  document.querySelectorAll('.bn').forEach(e => { e.textContent = P0().name.toLowerCase(); });
+  const h = head();
+  setLocator(h.heat ? h.heat[0] : 0, h.heat ? h.heat[1] : 0, instant);
+  drawBranches(); dirty = true;
+}
+function editYou(ch) {                       // any edit of the config card, or a click on "this is me", is a commit on your branch
+  if (!mine) mine = { r: youR, c: youC };
+  if (ch.r !== undefined) mine.r = ch.r;
+  if (ch.c !== undefined) mine.c = ch.c;
+  if (forkAt < 0) forkAt = Math.max(2, Math.min(COMMITS.length - 2, commitAt(cur)));    // git checkout -b you, here
+  onYou = true;
+  if (ch.loc !== undefined) setCountry(ch.loc, false);
+  applyHead(false);
+}
+function checkout(toYou) {
+  if (toYou && forkAt < 0) { openCfg(); return; }
+  onYou = toYou; applyHead(false);
+}
+// the config card: one in Your turn, one as a popover from anywhere
+const CFG_ROWS = [['role', 'user.role', HR.map((r, i) => [i, r])], ['exp', 'user.experience', HC.map((c, i) => [i, c + ' years'])], ['loc', 'user.location', DATA.countries.map(c => [c, c])]];
+const cfgHTML = () => '<div class="cfgcard"><div class="cfgst" data-cfgst></div><div class="cfgti">Make your own career plan</div>'
+  + CFG_ROWS.map(([k, lab, opts]) => `<label class="cfgl"><span>git config ${lab}</span><span class="cfgw"><select class="cfgs" data-cfg="${k}">${opts.map(([v, tx]) => `<option value="${v}">${tx}</option>`).join('')}</select></span></label>`).join('')
+  + '<div class="cfgn" data-cfgn></div></div>';
+const cfgHere = $('cfgHere'), cfgPop = $('cfgPop');
+cfgHere.innerHTML = cfgHTML();
+cfgPop.innerHTML = cfgHTML();
+cfgPop.firstChild.insertAdjacentHTML('beforeend', '<button type="button" class="cfgx">done</button>');
+document.querySelectorAll('[data-cfg]').forEach(s => s.addEventListener('change', () => {
+  const k = s.dataset.cfg; editYou(k === 'role' ? { r: +s.value } : k === 'exp' ? { c: +s.value } : { loc: s.value });
+}));
+[cfgHere, cfgPop].forEach(e => e.addEventListener('click', ev => { if (ev.target.closest('[data-go]')) checkout(true); }));
+function syncCfg() {
+  const m = mine || { r: youR, c: youC }, pn = P0().name;
+  document.querySelectorAll('[data-cfg]').forEach(s => { s.value = s.dataset.cfg === 'role' ? m.r : s.dataset.cfg === 'exp' ? m.c : country; });
+  $('expLab').textContent = forkAt >= 0 && !onYou ? 'YOUR EXPERIENCE · BRANCH YOU' : 'YOUR EXPERIENCE';   // the select is your config, the chart is HEAD's
+  document.querySelectorAll('[data-cfgst]').forEach(e => { e.innerHTML = forkAt < 0 ? '$ git checkout -b you' : `On branch <b>${onYou ? 'you' : pn.toLowerCase()}</b>`; });
+  document.querySelectorAll('[data-cfgn]').forEach(e => {
+    e.innerHTML = forkAt < 0 ? 'Fill these in to start your own branch. From then on, the orange marker in every chapter shows where you stand.'
+      : onYou ? `Go back to any chapter: the orange marker is you now. Switch to <b>${pn.toLowerCase()}</b> on the rail to compare.`
+      : `The charts follow ${pn}.<br><button type="button" data-go="1">git checkout you</button>`;
+  });
+}
+function openCfg() { syncCfg(); document.body.classList.add('cfg'); hideCard(); cfgPop.querySelector('select').focus(); keysUsed(); }
+function closeCfg() { document.body.classList.remove('cfg'); }
+$('cfgBack').addEventListener('click', closeCfg);
+cfgPop.querySelector('.cfgx').addEventListener('click', closeCfg);
+// on the rail: your lane, your config commit, and the branch list (git branch)
+const laneD = () => Math.min(28, (ry(COMMITS.length - 1) - ry(forkAt)) / 2.5);
+function laneK(y) {
+  if (forkAt < 0) return 0;
+  const y0 = ry(forkAt), y1 = ry(COMMITS.length - 1), d = laneD();
+  return y <= y0 || y >= y1 ? 0 : eio(Math.min(cl((y - y0) / d), cl((y1 - y) / d)));
+}
+const blist = $('blist');
+function drawBranches() {
+  const last = nodes.length - 1;
+  nodes[last].dot.setAttribute('r', forkAt >= 0 ? 6.5 : 5);               // the end becomes a merge commit
+  if (forkAt < 0) { youPath.setAttribute('opacity', 0); youNode.setAttribute('opacity', 0); youNode.style.pointerEvents = 'none'; }
+  else {
+    const y0 = ry(forkAt), y1 = ry(last), d = laneD();
+    youPath.setAttribute('d', `M${RX},${y0} C${RX},${y0 + d * .6} ${RXY},${y0 + d * .4} ${RXY},${y0 + d} L${RXY},${y1 - d} C${RXY},${y1 - d * .4} ${RX},${y1 - d * .6} ${RX},${y1}`);
+    youPath.setAttribute('opacity', 1);
+    youNode.setAttribute('transform', `translate(0,${y0 + d + Math.min(16, (y1 - y0 - 2 * d) / 2)})`);
+    youNode.setAttribute('opacity', 1); youNode.style.pointerEvents = 'auto';
+  }
+  const pn = P0().name.toLowerCase();
+  blist.innerHTML = `<button type="button" data-b="p" class="${onYou ? '' : 'cur'}">${onYou ? '  ' : '* '}${pn}</button>`
+    + (forkAt < 0 ? '<button type="button" data-b="new">+ you</button>' : `<button type="button" data-b="you" class="${onYou ? 'cur' : ''}">${onYou ? '* ' : '  '}you</button>`);
+}
+blist.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.b === 'new') openCfg(); else checkout(b.dataset.b === 'you'); });
+blist.addEventListener('mouseover', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const pn = P0().name.toLowerCase();
+  railTip.innerHTML = b.dataset.b === 'new' ? '<span class="sha">git checkout -b you</span>fill in your role, experience and country'
+    : b.dataset.b === 'you' ? '<span class="sha">git checkout you</span>the orange markers show you'
+    : `<span class="sha">git checkout ${pn}</span>the orange markers show ${P0().name}`;
+  railTip.style.left = (24 + b.offsetWidth + 12) + 'px'; railTip.style.top = (82 + b.offsetTop - 2) + 'px'; railTip.style.opacity = 1;
+});
+blist.addEventListener('mouseout', () => { railTip.style.opacity = 0; });
+youNode.addEventListener('mouseenter', () => {
+  const m = mine || { r: youR, c: youC };
+  railTip.innerHTML = `<span class="sha">you</span>config: ${HR[m.r]} · ${HC[m.c]} years · ${country === ALL ? 'all respondents' : country}`;
+  railTip.style.left = (RXY + 24) + 'px'; railTip.style.top = (ry(forkAt) + laneD() + Math.min(16, (ry(COMMITS.length - 1) - ry(forkAt) - 2 * laneD()) / 2) - 13) + 'px'; railTip.style.opacity = 1;
+});
+youNode.addEventListener('mouseleave', () => { railTip.style.opacity = 0; });
+youNode.addEventListener('click', openCfg);
 
 
 /* ================= INTERACTION =================
@@ -1302,7 +1465,7 @@ const cnt = (pct, n) => nf(Math.round(pct * n / 100));
 yRing.style.pointerEvents = yTag.style.pointerEvents = 'none';
 B.forEach(b => hot(b.tr, () => { const v = S1.bars[b.key]; return card(`${bdef[b.i][0]} · ${scopeName()} · 2025`, `${v.toFixed(1)}%`, `${cnt(v, S1.bars.n)} of ${nf(S1.bars.n)} who reported a role`); }));
 YB.forEach(b => hot(b.tr, () => { const v = S1.bars.roles[b.i]; return card(`${HR[b.i]} · ${scopeName()}`, `${v.toFixed(1)}%`, `${cnt(v, S1.bars.n)} of ${nf(S1.bars.n)} who reported a role · click: make this your role`); },
-  () => setLocator(b.i, youC, false)));
+  () => editYou({ r: b.i })));
 // the crowd's groups
 gls.forEach((e, g) => { e.style.pointerEvents = 'auto'; hot(e, () => card('who\'s in the room · all respondents', `${DATA.roomCounts[g]} dots`, `≈ ${nf(DATA.roomCounts[g] * 100)} people · 1 dot ≈ 100 respondents`)); });
 
@@ -1313,7 +1476,7 @@ function heatHot(G, clickToMove) {
   G.cells.forEach(o => {
     const html = () => { const H = S1.heat; return card(`${HR[o.i]} · ${HC[o.j]} years · ${scopeName()}`, H.shown[o.i] ? `${H.pct[o.i][o.j].toFixed(1)}%` : '—',
       H.shown[o.i] ? `${nf(H.cnt[o.i][o.j])} of ${nf(H.n[o.i])} ${NOUN[o.i]}${clickToMove ? ' · click: this is me' : ''}` : `only ${H.n[o.i]} answers: too few to show`); };
-    hot(o.c, html, clickToMove ? () => setLocator(o.i, o.j, false) : null);
+    hot(o.c, html, clickToMove ? () => editYou({ r: o.i, c: o.j }) : null);
     const cross = on => {
       G.cells.forEach(p => p.c.classList.toggle('cross', on && (p.i === o.i || p.j === o.j) && p !== o));
       o.c.classList.toggle('me-hover', on);
@@ -1384,8 +1547,9 @@ const stopCard = i => () => {
   return card(`${STOP_SHA[3]} · evidence: chapter 2`, `${HC[archPeak]} years`, `where architects peak (${Math.round(H.pct[archRow][archPeak])}%, ${scopeName()}) · click to open`);
 };
 // stops 2 and 4 carry their label above, so their card opens below
-msG.forEach((g, i) => hot(g, stopCard(i), openStop(i), i % 2 === 1));
-RLB.forEach((e, i) => { e.addEventListener('mouseenter', () => showCard(msG[i], stopCard(i)(), i % 2 === 1)); e.addEventListener('mouseleave', hideCard); });
+const stopCardH = i => () => stopCard(i)() + (onYou && stageOf(mine.c) === i ? `<div class="n" style="color:#ffb77a">HEAD → you: ${HC[mine.c]} years puts you at this stop</div>` : '');
+msG.forEach((g, i) => hot(g, stopCardH(i), openStop(i), i % 2 === 1));
+RLB.forEach((e, i) => { e.addEventListener('mouseenter', () => showCard(msG[i], stopCardH(i)(), i % 2 === 1)); e.addEventListener('mouseleave', hideCard); });
 
 // the cards can be picked with the keyboard
 fcards.forEach((e, i) => { e.setAttribute('tabindex', '0'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', `Respondent file ${PERSONAS[i].id}`);
@@ -1411,6 +1575,11 @@ let palItems = [], palSel = 0;
 function palAll() {
   const items = COMMITS.map(c => ({ sha: c.sha, label: c.msg, kind: 'commit', run: () => { if (picked !== null || c.t <= GATE) window.scrollTo({ top: scrollAtTime(settle(c)) }); } }));
   DATA.countries.forEach(c => items.push({ sha: '', label: `show: ${c}`, kind: 'country', run: () => setCountry(c, false) }));
+  if (forkAt < 0) items.push({ sha: '', label: 'git checkout -b you: fill in your role, experience and country', kind: 'branch', run: openCfg });
+  else {
+    items.push({ sha: '', label: `git checkout ${onYou ? P0().name.toLowerCase() : 'you'}`, kind: 'branch', run: () => checkout(!onYou) });
+    items.push({ sha: '', label: 'git config: edit your role, experience and country', kind: 'branch', run: openCfg });
+  }
   items.push({ sha: '', label: 'pick another respondent file', kind: 'action', run: () => { picked = null; window.scrollTo({ top: scrollAtTime(10.5) }); } });
   return items;
 }
@@ -1433,6 +1602,7 @@ palIn.addEventListener('keydown', e => {
 });
 $('palBack').addEventListener('click', palClose);
 addEventListener('keydown', e => {
+  if (document.body.classList.contains('cfg')) { if (e.key === 'Escape') closeCfg(); return; }
   const inField = e.target.closest && e.target.closest('input, select, textarea');
   if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); document.body.classList.contains('pal') ? palClose() : palOpen(); return; }
   if (inField || document.body.classList.contains('pal')) return;
