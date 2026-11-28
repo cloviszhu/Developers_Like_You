@@ -6,12 +6,21 @@
 <title>Developers Like You</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f6f5ee; --navy:#1f2944; --ink:#4a4f5c; --mute:#6b6e78; --mute2:#8a8d95;
-  --orange:#d45d00; --blue:#0a6bb5; --chap:#1f78b4; --green:#0f9a73;
-  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  /* The story is a repository: Alex's career is a branch, each chapter a commit, the reader is HEAD.
+     bg      #ffffff  a clean working tree (no cream: the page has no mood of its own)
+     navy    #1f2328  text and neutral marks (the ink of a commit message)
+     orange  #d45d00  Alex / you: HEAD. The one colour from Prototype 1 that keeps its meaning
+     blue    #0969da  what people do now: worked with, use AI, the heatmap's scale
+     green   #1a7f37  + more people want it than use it (a diff's added line)
+     red     #cf222e  - fewer people want it than use it (a diff's removed line)
+     purple  #8250df  trust in AI output (a merged change: accepted into the work)
+     Type: Mona Sans, GitHub's own typeface, for prose; the reader's editor monospace for code. */
+  --bg:#ffffff; --navy:#1f2328; --ink:#4b5260; --mute:#636c76; --mute2:#8c959f;
+  --orange:#d45d00; --blue:#0969da; --chap:#0969da; --green:#1a7f37; --red:#cf222e; --purple:#8250df; --rule:#d0d7de; --tint:#f6f8fa;
+  --serif:'Mona Sans',system-ui,sans-serif; --sans:'Mona Sans',system-ui,sans-serif; --mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;background:var(--bg);overflow-x:hidden}
@@ -22,46 +31,55 @@ html,body{width:100%;background:var(--bg);overflow-x:hidden}
 .scene{position:absolute;left:0;top:0;width:1920px;height:1080px}
 /* hide the stage until data and fonts are loaded and the first frame is drawn (avoids a flash of every scene stacked) */
 #stage:not(.ready){visibility:hidden}
-.serif{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;font-variation-settings:"opsz" 72}
+.serif{font-family:var(--serif);font-weight:700;letter-spacing:-.025em}
+/* SVG text built in JS names its faces: map them onto the tokens */
+svg text[font-family="JetBrains Mono"]{font-family:var(--mono)}
+svg text[font-family="Inter"]{font-family:var(--sans)}
 .mono{font-family:var(--mono)}
-.chap{position:absolute;left:145px;top:86px;font:500 18px/24px var(--mono);letter-spacing:.2em;color:var(--chap)}
+.chap{position:absolute;left:145px;top:86px;font:500 17px/24px var(--mono);letter-spacing:0;color:var(--mute);white-space:nowrap}
+.chap .sha{color:#9a6700;font-weight:600}
+.chap .ref{color:var(--orange);font-weight:600;border:1.5px solid currentColor;border-radius:12px;padding:0 9px;margin-left:10px;font-size:15px}
 .h2{position:absolute;left:142px;top:116px;font-size:70px;line-height:86px;white-space:nowrap}
 .sub{position:absolute;left:145px;top:220px;font:400 17px/22px var(--mono);letter-spacing:.06em;color:var(--mute);white-space:nowrap}
-.arrow{font:400 21px/28px var(--mono);color:var(--mute2);letter-spacing:.03em}
-.tag{position:absolute;background:#232945;color:#fff;font:500 16px/32px var(--mono);padding:0 12px;border-radius:5px;white-space:nowrap}
+.arrow{font:400 20px/28px var(--mono);color:var(--mute);letter-spacing:0}
+.arrow .cmd{color:var(--navy);font-weight:600;margin-right:14px}
+.arrow .cmd::before{content:"$ ";color:var(--mute2)}
+.tag{position:absolute;background:var(--orange);color:#fff;font:600 15px/30px var(--mono);padding:0 11px;border-radius:15px;white-space:nowrap}
+.tag::before{content:"HEAD \2192  ";font-weight:400;opacity:.85}
 svg{position:absolute;left:0;top:0;overflow:visible}
 b{font-weight:600;color:var(--navy)}
 /* intro */
 #laptop{left:885px;top:225px;width:840px;height:580px;background:var(--navy);border-radius:24px 24px 6px 6px}
 #lbase{left:840px;top:803px;width:930px;height:21px;background:var(--navy);border-radius:0 0 16px 16px}
 #screen{left:20px;top:20px;width:800px;height:542px;background:#fff;border-radius:6px;overflow:hidden}
-#ihead{position:absolute;left:0;top:0;width:100%;height:74px;border-bottom:1.5px solid #ece9e4;background:#fff;z-index:2}
+#ihead{position:absolute;left:0;top:0;width:100%;height:74px;border-bottom:1.5px solid #d8dee4;background:#fff;z-index:2}
 #ihead .t{position:absolute;left:26px;top:22px;font:400 24px/30px var(--sans);color:var(--navy)}
 #badge{position:absolute;right:26px;top:19px;height:35px;padding:0 15px;border-radius:18px;background:var(--orange);color:#fff;font:500 18px/35px var(--mono)}
 #rows{position:absolute;left:0;top:75px;width:100%}
-.row{position:absolute;left:0;width:100%;height:78px;border-bottom:1.5px solid #efece8}
-.row .av{position:absolute;left:27px;top:17px;width:44px;height:44px;border-radius:50%;background:#ece6de;font:600 16px/44px var(--sans);text-align:center;color:#2b3048}
+.row{position:absolute;left:0;width:100%;height:78px;border-bottom:1.5px solid #eaeef2}
+.row .av{position:absolute;left:27px;top:17px;width:44px;height:44px;border-radius:50%;background:#eaeef2;font:600 16px/44px var(--sans);text-align:center;color:#2b3048}
 .row .n{position:absolute;left:93px;top:12px;font:400 20px/26px var(--sans);color:var(--navy)}
 .row .s{position:absolute;left:93px;top:42px;font:400 18px/24px var(--sans);color:#6b6f78}
 .row .tm{position:absolute;right:27px;top:26px;font:400 18px/24px var(--mono);color:#6b6f78}
 /* cards */
-.fcard{position:absolute;width:252px;height:342px;background:#fff;border:1.5px solid #e6e1da;border-radius:14px;box-shadow:0 14px 28px rgba(60,40,20,.07)}
+.fcard{position:absolute;width:252px;height:342px;background:#fff;border:1.5px solid #d0d7de;border-radius:14px;box-shadow:0 14px 28px rgba(31,35,40,.08)}
 .fcard .f{position:absolute;left:21px;top:20px;font:400 15px/20px var(--mono);letter-spacing:.12em;color:#8a8a8a}
 .fcard .id{position:absolute;right:18px;top:20px;font:400 15px/20px var(--mono);color:#8a8a8a}
-.fcard .ph{position:absolute;left:24px;top:58px;width:52px;height:52px;border-radius:50%;background:#ebe4dc}
-.fcard .ln{position:absolute;left:24px;height:10px;border-radius:5px;background:#ebe4dc}
+.fcard .ph{position:absolute;left:24px;top:58px;width:52px;height:52px;border-radius:10px;background:#f6f8fa;border:1px solid #d0d7de;display:grid;place-items:center}
+.fcard .ln{position:absolute;left:24px;height:10px;border-radius:5px;background:#eaeef2}
 .fcard .r{position:absolute;left:21px;bottom:16px;font:400 15px/20px var(--mono);letter-spacing:.1em;color:#8a8a8a}
 #acard{position:absolute;background:#fff;overflow:hidden;pointer-events:none}
 #acard .in{position:absolute;left:0;top:0;width:630px;height:704px}
 .fl{position:absolute;left:39px;font:400 15px/20px var(--mono);letter-spacing:.14em;color:#8a8f98}
 .fv{position:absolute;left:216px;font:400 22px/28px var(--sans);color:var(--navy)}
 /* heat */
-.cell{position:absolute;width:147px;height:87px;border-radius:3px;font:400 25px/87px var(--sans);text-align:center}
-.box{position:absolute;border:3px solid var(--navy);border-radius:8px}
+.cell{position:absolute;width:147px;height:87px;border-radius:10px;font:600 25px/87px var(--sans);text-align:center;
+  box-shadow:inset 0 0 0 1px rgba(31,35,40,.06);font-variant-numeric:tabular-nums}
+.box{position:absolute;border:3px solid var(--orange);border-radius:14px}
 /* plan */
 .selw{position:absolute;top:376px;width:388px;height:62px}
 .selw:after{content:"▾";position:absolute;right:20px;top:0;line-height:62px;font-size:16px;color:#7a7d85;pointer-events:none}
-.sel{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-appearance:none;appearance:none;border:1.5px solid #e3ddd3;border-radius:8px;background:#fff;font:400 24px var(--sans);padding:0 44px 0 21px;color:var(--navy);cursor:pointer;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.sel{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-appearance:none;appearance:none;border:1.5px solid #d0d7de;border-radius:8px;background:#fff;font:400 24px var(--sans);padding:0 44px 0 21px;color:var(--navy);cursor:pointer;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
 .sel:focus{border-color:rgba(212,93,0,.8);box-shadow:0 0 0 3px rgba(212,93,0,.25);background:#fff7f0}
 .fcard{cursor:pointer}
 .flab{position:absolute;top:347px;font:400 15px/20px var(--mono);letter-spacing:.12em;color:#8a8f98}
@@ -74,12 +92,74 @@ b{font-weight:600;color:var(--navy)}
 #cswitch .selw:after{line-height:48px;right:16px;font-size:14px}
 #cswitch .sel{font-size:20px;padding:0 40px 0 16px}
 #chint{position:absolute;right:0;top:88px;font:400 15px/20px var(--mono);letter-spacing:.04em;color:var(--mute);white-space:nowrap}
-.chip{font:500 21px/50px var(--sans);padding:0 24px;border:1.5px solid #e3ddd3;border-radius:26px;background:#fff;color:var(--navy);cursor:pointer;transition:border-color .2s,background .2s}
+.chip{font:500 21px/50px var(--sans);padding:0 24px;border:1.5px solid #d0d7de;border-radius:26px;background:#fff;color:var(--navy);cursor:pointer;transition:border-color .2s,background .2s}
 .chip:hover,.chip:focus-visible{border-color:rgba(212,93,0,.8);background:#fff7f0;outline:none}
+
+/* ---------- interaction ---------- */
+/* one hovercard for every mark: the value, its base, and where it comes from */
+#hc{position:absolute;left:0;top:0;z-index:70;pointer-events:none;background:#1f2328;color:#fff;border-radius:10px;padding:12px 16px 13px;
+  box-shadow:0 10px 30px rgba(31,35,40,.28);opacity:0;transform:translateY(6px);transition:opacity .12s,transform .12s;min-width:180px;max-width:460px}
+#hc.below{transform:translateY(-6px)}
+#hc.on{opacity:1;transform:none}
+#hc.below::after{bottom:auto;top:-7px}
+#hc .k{font:500 14px/19px var(--mono);color:#9ea7b3}
+#hc .v{font:700 30px/36px var(--sans);letter-spacing:-.02em;margin-top:2px}
+#hc .v small{font:500 18px var(--sans);color:#c9d1d9;letter-spacing:0;margin-left:6px}
+#hc .n{font:400 15px/21px var(--mono);color:#c9d1d9;margin-top:4px}
+#hc::after{content:"";position:absolute;left:var(--ax,50%);bottom:-7px;width:14px;height:14px;background:#1f2328;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+/* decorations never take the pointer from the marks under them */
+.box,.tag,#am,#hRing,#rmsvg>circle,#bars>.abs[style*="border-radius:50%"],#heat>.abs,#heat2>.abs,#rmlab .mono{pointer-events:none}
+.hot{cursor:pointer}
+.hot:focus{outline:none}
+.hot:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.cell.cross{box-shadow:inset 0 0 0 2px rgba(31,35,40,.35)}
+.cell.me-hover{box-shadow:inset 0 0 0 3px #1f2328;z-index:3}
+.rowlab.on,.collab.on{font-weight:700;color:var(--navy)}
+/* language detail */
+#ldet{position:absolute;left:1575px;top:290px;width:320px;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:18px 20px 20px;
+  box-shadow:0 8px 24px rgba(31,35,40,.10);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#ldet.on{opacity:1;pointer-events:auto}
+#ldet .k{font:500 14px/18px var(--mono);color:var(--mute)}
+#ldet h4{font:700 30px/36px var(--sans);margin:6px 0 12px}
+#ldet .bar{height:12px;border-radius:6px;background:var(--blue);margin:4px 0 10px}
+#ldet .lab{font:500 17px/22px var(--sans);display:flex;justify-content:space-between}
+#ldet .note{font:400 14px/20px var(--mono);color:var(--mute);margin-top:6px}
+#ldet .x{position:absolute;right:14px;top:10px;font:400 22px var(--sans);color:var(--mute);cursor:pointer;background:none;border:0}
+/* heatmap legend, GitHub contribution style */
+.hleg{position:absolute;right:0;top:0;display:flex;align-items:center;gap:6px;letter-spacing:0;font-size:15px;color:#8a8d95}
+.hleg i{display:block;width:18px;height:18px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(31,35,40,.08)}
+/* the pay scrubber */
+#scrub{position:absolute;top:380px;width:2px;height:430px;background:linear-gradient(var(--orange),rgba(212,93,0,0));opacity:0;pointer-events:none}
+/* command palette (Ctrl/Cmd+K or /) */
+#palBack{position:fixed;inset:0;background:rgba(31,35,40,.25);z-index:90;display:none}
+#pal{position:fixed;left:50%;top:14vh;width:min(640px,92vw);transform:translateX(-50%);background:#fff;border:1px solid var(--rule);border-radius:12px;
+  box-shadow:0 20px 60px rgba(31,35,40,.3);z-index:91;display:none;overflow:hidden;font-family:var(--sans)}
+#pal input{width:100%;border:0;border-bottom:1px solid var(--rule);padding:16px 18px;font:500 18px var(--sans);outline:none}
+#pal ul{list-style:none;max-height:50vh;overflow:auto;padding:6px}
+#pal li{padding:9px 12px;border-radius:8px;display:flex;gap:12px;align-items:baseline;font-size:16px;cursor:pointer}
+#pal li .sha{font:500 13px var(--mono);color:#9a6700;min-width:64px}
+#pal li .kind{font:500 12px var(--mono);color:var(--mute);margin-left:auto}
+#pal li.pal-sel{background:#ddf4ff}
+body.pal #palBack,body.pal #pal{display:block}
+#keys{position:absolute;right:46px;bottom:26px;font:500 14px/20px var(--mono);color:var(--mute);z-index:42;transition:opacity .4s;white-space:nowrap}
+#keys kbd{font:600 13px var(--mono);border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#fff;color:var(--navy);margin:0 3px}
+/* the commit graph: the story's history, one commit per chapter; HEAD is where you are */
+#rail{position:absolute;left:0;top:0;z-index:40;pointer-events:none}
+#rail .node{pointer-events:auto;cursor:pointer}
+#rail .node:hover circle{stroke-width:4}
+#railTip{position:absolute;left:96px;font:500 15px/26px var(--mono);color:var(--navy);background:#fff;border:1px solid var(--rule);
+  border-radius:6px;padding:0 10px;white-space:nowrap;pointer-events:none;opacity:0;z-index:41;transition:opacity .15s}
+#railTip .sha{color:#9a6700;margin-right:8px}
+/* the ending: the story's own git log */
+#glog{font:400 19px/30px var(--mono);color:var(--navy);white-space:pre}
+#glog .sha{color:#9a6700} #glog .g{color:var(--mute2)} #glog .ref{color:var(--orange);font-weight:600}
+.lrow{cursor:pointer}
 </style>
 </head>
 <body>
 <div id="scrollspace"></div>
+<div id="palBack"></div>
+<div id="pal" role="dialog" aria-label="Command palette"><input id="palIn" placeholder="Jump to a chapter, switch the country…" autocomplete="off"><ul id="palList"></ul></div>
 <div id="stage">
 
 <!-- ============ S1 INTRO ============ -->
@@ -107,20 +187,20 @@ b{font-weight:600;color:var(--navy)}
     <div id="phc">
       <div class="abs mono" style="left:21px;top:20px;font-size:15px;letter-spacing:.12em;color:#8a8a8a">FILE</div>
       <div class="abs mono" id="phid" style="left:164px;top:20px;font-size:15px;color:#8a8a8a"></div>
-      <div class="abs" style="left:24px;top:58px;width:52px;height:52px;border-radius:50%;background:#ebe4dc"></div>
-      <div class="abs" style="left:24px;top:132px;width:180px;height:10px;border-radius:5px;background:#ebe4dc"></div>
-      <div class="abs" style="left:24px;top:156px;width:145px;height:10px;border-radius:5px;background:#ebe4dc"></div>
-      <div class="abs" style="left:24px;top:180px;width:162px;height:10px;border-radius:5px;background:#ebe4dc"></div>
+      <div class="abs" style="left:24px;top:58px;width:52px;height:52px;border-radius:50%;background:#eaeef2"></div>
+      <div class="abs" style="left:24px;top:132px;width:180px;height:10px;border-radius:5px;background:#eaeef2"></div>
+      <div class="abs" style="left:24px;top:156px;width:145px;height:10px;border-radius:5px;background:#eaeef2"></div>
+      <div class="abs" style="left:24px;top:180px;width:162px;height:10px;border-radius:5px;background:#eaeef2"></div>
       <div class="abs mono" id="selL" style="left:21px;top:302px;font-size:15px;letter-spacing:.1em;color:#8a8a8a">RESPONDENT</div>
     </div>
     <div id="alexc">
       <div id="ahead">
         <div class="fl" style="top:36px">RESPONDENT FILE</div>
         <div class="abs mono" id="aid" style="right:33px;top:36px;font-size:15px;letter-spacing:.06em;color:#8a8f98"></div>
-        <div class="abs serif" style="left:39px;top:88px;width:78px;height:78px;border-radius:50%;background:#ece3db;text-align:center;font-size:36px;line-height:80px" id="avI">A</div>
+        <div class="abs serif" style="left:39px;top:88px;width:78px;height:78px;border-radius:50%;background:#eaeef2;text-align:center;font-size:36px;line-height:80px" id="avI">A</div>
         <div class="abs serif" style="left:140px;top:84px;font-size:43px;line-height:56px"><span class="pn">Alex</span></div>
         <div class="abs" style="left:141px;top:141px;font-size:18px;line-height:24px;color:#555b68">Name added for the story</div>
-        <div class="abs" style="left:39px;top:192px;width:558px;height:1.5px;background:#e6e1da"></div>
+        <div class="abs" style="left:39px;top:192px;width:558px;height:1.5px;background:#d0d7de"></div>
       </div>
       <div id="hlrow" class="abs" style="left:27px;top:364px;width:582px;height:54px;background:#fbe8da;border-left:4px solid #d05e00"></div>
       <div class="arow"><div class="fl" style="top:232px">ROLE</div><div class="fv" id="fv0" style="top:228px"></div></div>
@@ -202,11 +282,12 @@ b{font-weight:600;color:var(--navy)}
   <div class="h2 serif" data-t="77.3">Growing your career: experience &amp; pay</div>
   <div class="sub" data-t="77.7"><span class="scope" data-scope="pay"></span> · ANNUAL COMPENSATION (USD) · PROFESSIONAL DEVELOPERS · MEDIAN AND MIDDLE 50%</div>
   <svg width="1920" height="1080" id="paysvg"></svg>
+  <div id="scrub"></div>
   <div id="payKey">
     <div class="abs mono" data-t="78.55" style="left:1590px;top:300px;font-size:18px;line-height:24px;color:#6b6e78"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--navy);margin-right:12px;vertical-align:-1px"></span>Median</div>
     <div class="abs mono" data-t="78.55" style="left:1590px;top:342px;font-size:18px;line-height:24px;color:#6b6e78"><span style="display:inline-block;width:4px;height:22px;background:#0071ad;margin-right:12px;vertical-align:-5px"></span>Middle 50%<br><span style="padding-left:16px">(Q1–Q3)</span></div>
     <div id="pn1" class="abs" style="left:1590px;top:437px;font-size:22px;line-height:35px;color:#4a4f5c;width:262px"></div>
-    <div id="pn2" class="abs" style="left:1590px;top:437px;font-size:22px;line-height:35px;color:#4a4f5c;width:262px">The ranges <b style="background:#fae1ce;padding:0 2px">overlap</b>. Experience matters, but it doesn't guarantee a fixed outcome.</div>
+    <div id="pn2" class="abs" style="left:1590px;top:437px;font-size:22px;line-height:35px;color:#4a4f5c;width:262px">The ranges <b style="background:#ddf4ff;padding:0 2px">overlap</b>. Experience matters, but it doesn't guarantee a fixed outcome.</div>
   </div>
   <!-- shown instead of the chart when "All respondents" is selected: pay in USD is not comparable across countries -->
   <div id="payAll" class="abs" style="left:145px;top:450px;width:1300px;opacity:0;display:none">
@@ -223,9 +304,11 @@ b{font-weight:600;color:var(--navy)}
   <div class="h2 serif" data-t="93.45">Building skills: use versus interest</div>
   <div class="sub" data-t="93.75"><span class="scope" data-scope="langs"></span> · SHARE OF RESPONDENTS WHO ANSWERED BOTH LANGUAGE QUESTIONS (%)</div>
   <svg width="1920" height="1080" id="sksvg"></svg>
-  <div id="sn1" class="abs" style="left:1575px;top:604px;font-size:22px;line-height:36px;color:#4a4f5c;width:310px"><b>Rust</b> and <b>Go</b>: more developers want them than use them today.</div>
-  <div id="sn2" class="abs" style="left:1575px;top:303px;font-size:22px;line-height:36px;color:#4a4f5c;width:310px"><b>JavaScript</b>, <b>SQL</b>, <b>Python</b>: widely used today. A practical foundation.</div>
+  <div id="sn2" class="abs" style="left:1575px;top:303px;font-size:22px;line-height:36px;color:#4a4f5c;width:310px"><span class="mono" style="color:var(--red);font-weight:700">−</span> <span id="dropNames"></span>: fewer people want them next year than use them now. Still a practical foundation.</div>
+  <div id="sn1" class="abs" style="left:1575px;top:604px;font-size:22px;line-height:36px;color:#4a4f5c;width:310px"><span class="mono" style="color:var(--green);font-weight:700">+</span> <b>Rust</b> and <b>Go</b>: more developers want them than use them today.</div>
   <div class="abs serif" data-t="105.45" style="left:144px;top:930px;font-size:31px;line-height:40px;font-weight:600;white-space:nowrap">Start with JavaScript, SQL and Python. Explore Rust and Go as your skills grow.</div>
+  <div class="abs mono" data-t="105.9" style="left:144px;top:984px;font-size:17px;color:var(--mute)">Click any language to see who wants it, by years of work.</div>
+  <div id="ldet" role="dialog" aria-label="Language detail"></div>
 </div>
 
 <!-- ============ S10 AI ============ -->
@@ -290,13 +373,21 @@ b{font-weight:600;color:var(--navy)}
 
 <!-- ============ S13 END ============ -->
 <div class="scene" id="s13" data-a="156.9" data-b="9999">
-  <div class="abs serif" data-t="157.0" style="left:0;width:1920px;text-align:center;top:255px;font-size:28px;line-height:46px;font-weight:600">“Start with a role you can grow into, build skills that matter today, and stay<br>ready for the technologies of tomorrow.”</div>
-  <div class="abs mono" data-t="157.6" style="left:0;width:1920px;text-align:center;top:435px;font-size:16px;letter-spacing:.2em;color:#6b6e78">DEVELOPERS LIKE YOU</div>
-  <div class="abs serif" data-t="157.8" style="left:0;width:1920px;text-align:center;top:488px;font-size:98px;line-height:108px">Where Do We Stand?</div>
-  <div class="abs" data-t="158.05" style="left:0;width:1920px;text-align:center;top:611px;font-size:27px;line-height:36px;color:#4a4f5c">Understand what developers like you are doing.</div>
-  <div class="abs mono" data-t="158.3" style="left:0;width:1920px;text-align:center;top:706px;font-size:19.5px;line-height:26px;color:var(--navy)">Corrine Xiang · Andy Chen · Clovis Zhu</div>
-  <div class="abs mono" data-t="158.5" style="left:0;width:1920px;text-align:center;top:746px;font-size:16.5px;line-height:22px;color:#8a8d95">CSC316 · Data: Stack Overflow Developer Survey, 2023–2025</div>
+  <div class="abs mono" data-t="157.0" style="left:470px;top:70px;font-size:17px;color:var(--mute)">$ git log --oneline --graph <span class="pn">alex</span></div>
+  <div id="glog" class="abs" style="left:470px;top:104px"></div>
+  <div class="abs serif" data-t="159.2" style="left:0;width:1920px;text-align:center;top:452px;font-size:28px;line-height:46px;font-weight:600">“Start with a role you can grow into, build skills that matter today, and stay<br>ready for the technologies of tomorrow.”</div>
+  <div class="abs mono" data-t="159.6" style="left:0;width:1920px;text-align:center;top:600px;font-size:16px;letter-spacing:.2em;color:#6b6e78">DEVELOPERS LIKE YOU</div>
+  <div class="abs serif" data-t="159.8" style="left:0;width:1920px;text-align:center;top:640px;font-size:98px;line-height:108px">Where Do We Stand?</div>
+  <div class="abs" data-t="160.05" style="left:0;width:1920px;text-align:center;top:763px;font-size:27px;line-height:36px;color:#4a4f5c">Understand what developers like you are doing.</div>
+  <div class="abs mono" data-t="160.3" style="left:0;width:1920px;text-align:center;top:846px;font-size:19.5px;line-height:26px;color:var(--navy)">Corrine Xiang · Andy Chen · Clovis Zhu</div>
+  <div class="abs mono" data-t="160.5" style="left:0;width:1920px;text-align:center;top:886px;font-size:16.5px;line-height:22px;color:#8a8d95">CSC316 · Data: Stack Overflow Developer Survey, 2023–2025 · ODbL 1.0</div>
 </div>
+
+<!-- the commit graph: one commit per chapter, HEAD is where the reader is; click a commit to go there -->
+<svg id="rail" width="1920" height="1080"></svg>
+<div id="railTip"></div>
+<div id="hc" role="status" aria-live="polite"></div>
+<div id="keys"><kbd>j</kbd><kbd>k</kbd> commits &nbsp;·&nbsp; <kbd>⌘K</kbd> command palette &nbsp;·&nbsp; hover any mark</div>
 
 <!-- country switch: one setting for every chart from chapter 1 to the end -->
 <div id="cswitch">
@@ -413,8 +504,18 @@ const GATE = 12.3;          // the story waits here until a card is picked
 let picked = null;          // index into PERSONAS
 let hoverI = -1;
 const lift = fanDef.map(() => 0);
+// each unopened file shows a GitHub-style identicon: a mirrored 5×5 grid drawn from its file id
+function identicon(seed, size) {
+  let h = 2166136261; for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const u = size / 5; let s = '';
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) {
+    h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0;
+    if ((h >>> 7) & 1) { s += `<rect x="${x * u}" y="${y * u}" width="${u}" height="${u}"/>`; if (x < 2) s += `<rect x="${(4 - x) * u}" y="${y * u}" width="${u}" height="${u}"/>`; }
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="#8c959f" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`;
+}
 const fcards = fanDef.map((c, i) => {
-  const e = el(`<div class="fcard"><div class="f">FILE</div><div class="id">${PERSONAS[i].id}</div><div class="ph"></div><div class="ln" style="top:132px;width:180px"></div><div class="ln" style="top:156px;width:145px"></div><div class="ln" style="top:180px;width:162px"></div><div class="r">RESPONDENT</div></div>`, fan);
+  const e = el(`<div class="fcard"><div class="f">FILE</div><div class="id">${PERSONAS[i].id}</div><div class="ph">${identicon(PERSONAS[i].id, 35)}</div><div class="ln" style="top:132px;width:180px"></div><div class="ln" style="top:156px;width:145px"></div><div class="ln" style="top:180px;width:162px"></div><div class="r">RESPONDENT</div></div>`, fan);
   e.addEventListener('mouseenter', () => { hoverI = i; });
   e.addEventListener('mouseleave', () => { if (hoverI === i) hoverI = -1; });
   e.addEventListener('click', () => pick(i));
@@ -457,7 +558,7 @@ function s2(t) {
     rectAt(e, x, y + outK * 40, 252, 342, r);
     e.style.opacity = (chosen && i === si) ? 0 : entO * (1 - outK);
     e.style.zIndex = i === hoverI ? 12 : i === 3 ? 10 : i;
-    e.style.boxShadow = lift[i] > .5 ? `0 ${14 + lift[i]}px ${28 + lift[i]}px rgba(60,40,20,.10)` : '';
+    e.style.boxShadow = lift[i] > .5 ? `0 ${14 + lift[i]}px ${28 + lift[i]}px rgba(31,35,40,.12)` : '';
     return { x, y, r };
   });
   fan.style.pointerEvents = t > 9.9 && t < 13.2 ? 'auto' : 'none';
@@ -478,8 +579,8 @@ function s2(t) {
   acard.style.borderRadius = rad + 'px';
   const sel = eo(P(t, 12.35, .35));
   const bw = lerp(1.5, 3, sel);
-  acard.style.border = `${bw}px solid ${sel > .01 ? `rgb(${lerp(230, 208, sel)},${lerp(225, 94, sel)},${lerp(218, 0, sel)})` : '#e6e1da'}`;
-  acard.style.boxShadow = `0 14px 28px rgba(60,40,20,.07), 0 0 ${40 * sel}px rgba(212,93,0,${.16 * sel})`;
+  acard.style.border = `${bw}px solid ${sel > .01 ? `rgb(${lerp(230, 208, sel)},${lerp(225, 94, sel)},${lerp(218, 0, sel)})` : '#d0d7de'}`;
+  acard.style.boxShadow = `0 14px 28px rgba(31,35,40,.08), 0 0 ${40 * sel}px rgba(212,93,0,${.16 * sel})`;
   acard.style.opacity = chosen && t <= 27.15 ? 1 : 0;
   acard.style.zIndex = 20;
   // fill change for point morph
@@ -578,7 +679,7 @@ const bdef = [['Full-stack', 'fs', 347], ['Back-end', 'be', 473], ['Student', 's
 const BMAX = d3.max([...SCOPES.values()], s => s.bars.fs) * 1.017;     // one axis for every scope
 const B = bdef.map(([lab, key, y], i) => {
   const L = el(`<div class="abs" style="left:145px;top:${y - 15}px;font-size:24px;line-height:30px;color:var(--navy)">${lab}</div>`, bars);
-  const tr = el(`<div class="abs" style="left:450px;top:${y - 29}px;width:906px;height:60px;background:#efe9e2;border-radius:4px"></div>`, bars);
+  const tr = el(`<div class="abs" style="left:450px;top:${y - 29}px;width:906px;height:60px;background:#eaeef2;border-radius:4px"></div>`, bars);
   const br = el(`<div class="abs" style="left:450px;top:${y - 29}px;height:60px;width:0;background:${i ? 'var(--navy)' : 'var(--orange)'};border-radius:4px"></div>`, bars);
   const nv = el(`<div class="abs serif" style="top:${y - 24}px;font-size:37px;line-height:48px">0%</div>`, bars);
   return { L, tr, br, nv, key, i };
@@ -617,7 +718,7 @@ const HR = DATA.heatRoles, HC = DATA.heatBands;
 const hx = d3.scaleBand().domain(HC).range([435, 435 + 153 * HC.length]).paddingInner(6 / 153);
 const hy = d3.scaleBand().domain(HR).range([300, 300 + 93 * HR.length]).paddingInner(6 / 93);
 const HEAT_MAX = 60;          // one colour scale for every scope; the largest cell is 59% (India, full-stack, 1–5 years)
-const hscale = d3.scaleSequential(d3.interpolateRgbBasis(['#f8f0e5', '#f3d8b8', '#f0bf8e', '#e18c43', '#d45d00'])).domain([0, HEAT_MAX]);
+const hscale = d3.scaleSequential(d3.interpolateRgbBasis(['#f1f8ff', '#c8e1ff', '#79b8ff', '#2188ff', '#0550ae'])).domain([0, HEAT_MAX]);
 const hcol = v => hscale(Math.min(v, HEAT_MAX));
 // one heatmap layout, used in chapter 2 and on the second page of the last section
 function heatGrid(parent) {
@@ -630,16 +731,18 @@ function heatGrid(parent) {
     .nodes().map(c => { const [i, j] = d3.select(c).datum(); return { c, i, j }; });
   const cols = HC.map(s => el(`<div class="abs mono" style="left:${hx(s)}px;width:147px;text-align:center;top:774px;font-size:18px;line-height:24px;color:#6b6e78">${s}</div>`, parent));
   const axis = el(`<div class="abs mono" style="left:435px;width:1218px;text-align:center;top:811px;font-size:17px;line-height:22px;letter-spacing:.06em;color:#8a8d95">YEARS OF PROFESSIONAL WORK EXPERIENCE</div>`, parent);
+  // the contribution-graph legend: the same five steps the cells use
+  axis.insertAdjacentHTML('beforeend', `<span class="hleg">0%${[0, 15, 30, 45, 60].map(v => `<i style="background:${hscale(v)}"></i>`).join('')}${HEAT_MAX}%+</span>`);
   return { rows, cells, cols, axis };
 }
 function paintCell(o, H, cnt = 1) {           // value, colour and text colour of one cell; false when the role has under 30 answers
   const v = H.pct[o.i][o.j], shown = H.shown[o.i];
   o.c.textContent = shown ? Math.round(v * cnt) + '%' : '—';
-  o.c.style.background = hcol(v); o.c.style.color = v >= 50 ? '#fff' : '#2b3048';
+  o.c.style.background = hcol(v); o.c.style.color = v >= 34 ? '#fff' : '#1f2328';
   return shown;
 }
 function labelGrid(g, H) {                     // tooltips and row labels for the selected scope
-  g.cells.forEach(o => { o.c.title = `${HR[o.i]}, ${HC[o.j]} years: ${H.pct[o.i][o.j].toFixed(1)}% (${nf(H.cnt[o.i][o.j])} of ${nf(H.n[o.i])})`; });
+  g.cells.forEach(o => { o.c.setAttribute('aria-label', `${HR[o.i]}, ${HC[o.j]} years: ${H.pct[o.i][o.j].toFixed(1)}% (${nf(H.cnt[o.i][o.j])} of ${nf(H.n[o.i])})`); });
   g.rows.forEach((e, i) => { e.textContent = HR[i] + (H.shown[i] ? '' : ` (n = ${H.n[i]})`); });
 }
 const G1 = heatGrid(heat), hl = G1.rows, cells = G1.cells, hcl = G1.cols, hax = G1.axis;
@@ -708,11 +811,11 @@ const payG = d3.select(ps).append('g');      // the whole chart
 const pGrid = payG.append('g');
 const pXl = payG.append('g');
 pXl.selectAll('text').data(PXL).join('text').attr('x', b => px(b)).attr('y', 888).attr('text-anchor', 'middle')
-  .attr('font-family', 'JetBrains Mono').attr('font-size', 20).attr('fill', '#1f2944').text(b => b);
+  .attr('font-family', 'JetBrains Mono').attr('font-size', 20).attr('fill', '#1f2328').text(b => b);
 const pAx = sv('text', { x: 892, y: 930, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 18, fill: '#8a8d95', 'letter-spacing': '1' }, payG.node()); pAx.textContent = 'YEARS OF PROFESSIONAL WORK EXPERIENCE';
 // overlap between the 3–5 and 6–10 middle-50% ranges
 const oA = PXL.indexOf('3–5'), oB = PXL.indexOf('6–10');
-const pHl = sv('rect', { rx: 6, fill: '#fae1ce' }, payG.node());
+const pHl = sv('rect', { rx: 6, fill: '#ddf4ff' }, payG.node());
 const pLine = sv('path', { fill: 'none', stroke: '#5b5f6e', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, payG.node());
 const pLineMask = sv('clipPath', { id: 'plc' }, ps); const pClip = sv('rect', { x: 0, y: 0, width: 0, height: 1080 }, pLineMask); pLine.setAttribute('clip-path', 'url(#plc)');
 const ppSel = payG.selectAll('g.pp').data(PXL).join('g').attr('class', 'pp');
@@ -723,8 +826,8 @@ const PP = ppSel.nodes().map((node, i) => {
   const vl = sp.append('line').attr('stroke', '#0071ad').attr('stroke-width', 4).node();
   const c1 = sp.append('line').attr('stroke', '#0071ad').attr('stroke-width', 4).node();
   const c2 = sp.append('line').attr('stroke', '#0071ad').attr('stroke-width', 4).node();
-  const dot = g.append('circle').attr('r', 11).attr('fill', '#1f2944').attr('stroke', '#fff').attr('stroke-width', 2.5).node();
-  const lb = g.append('text').attr('font-family', 'JetBrains Mono').attr('font-size', 20).attr('font-weight', 500).attr('fill', '#1f2944').node();
+  const dot = g.append('circle').attr('r', 11).attr('fill', '#1f2328').attr('stroke', '#fff').attr('stroke-width', 2.5).node();
+  const lb = g.append('text').attr('font-family', 'JetBrains Mono').attr('font-size', 20).attr('font-weight', 500).attr('fill', '#1f2328').node();
   return { i, node, vl, c1, c2, dot, lb, sp: sp.node() };
 });
 let pPeak = 0, pLast = PXL.length - 1;        // band with the highest median; last band with 30+ answers
@@ -742,7 +845,7 @@ function scopeS8(s) {
   pn1.innerHTML = pLast < PXL.length - 1 ? `${from} by ${PXL[pPeak]} years. Too few answers after that.`
     : pPeak < pLast ? `${from} by ${PXL[pPeak]} years, then levels off.`
     : `${from}. Growth slows after ${PXL[pLast - 1]} years.`;       // peak in the last band (checked: growth slows wherever this happens)
-  ppTitle.text((b, i) => { const d = s.pay[i]; return `${d.band} years · n = ${nf(d.n)}\nMedian ${kfmt(d.median / 1000)} · middle 50% ${kfmt(d.q1 / 1000)}–${kfmt(d.q3 / 1000)}`; });
+  ppTitle.text('');
 }
 function s8(t) {
   // switching to or from "All respondents" crossfades the chart and the note
@@ -755,7 +858,7 @@ function s8(t) {
   pGrid.attr('opacity', eo(P(t, 77.95, .5))); pXl.attr('opacity', eo(P(t, 78.15, .5))); op(pAx, eo(P(t, 78.55, .5)));
   const tick = pGrid.selectAll('g').data(py.ticks(3), v => v).join(enter => {
     const g = enter.append('g');
-    g.append('line').attr('x1', 285).attr('x2', 1500).attr('stroke', '#e8e1d8').attr('stroke-width', 1.5);
+    g.append('line').attr('x1', 285).attr('x2', 1500).attr('stroke', '#eaeef2').attr('stroke-width', 1.5);
     g.append('text').attr('x', 270).attr('text-anchor', 'end').attr('font-family', 'JetBrains Mono').attr('font-size', 18).attr('fill', '#6b6e78');
     return g;
   });
@@ -800,44 +903,51 @@ const SX = v => 450 + v * 15, SY = i => 318 + i * 67.5;      // one axis, 0–70
 const sBands = sv('g', {}, ks);
 const sGrid = sv('g', {}, ks);
 for (let v = 0; v <= 70; v += 10) {
-  sv('line', { x1: SX(v), x2: SX(v), y1: 288, y2: 832, stroke: '#edece5', 'stroke-width': 1.5 }, sGrid);
+  sv('line', { x1: SX(v), x2: SX(v), y1: 288, y2: 832, stroke: '#eaeef2', 'stroke-width': 1.5 }, sGrid);
   const tx = sv('text', { x: SX(v), y: 857, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 18, fill: '#6b6e78' }, sGrid); tx.textContent = v + '%';
 }
 const sLeg = sv('g', {}, ks);
-sv('circle', { cx: 457, cy: 276, r: 7, fill: '#0a6bb5' }, sLeg); let tx = sv('text', { x: 475, y: 282, 'font-family': 'JetBrains Mono', 'font-size': 18, fill: '#6b6e78' }, sLeg); tx.textContent = 'Worked with in past year';
-sv('circle', { cx: 769, cy: 276, r: 7, fill: '#cf5d05' }, sLeg); tx = sv('text', { x: 787, y: 282, 'font-family': 'JetBrains Mono', 'font-size': 18, fill: '#6b6e78' }, sLeg); tx.textContent = 'Want to work with next year';
+sv('circle', { cx: 457, cy: 276, r: 7, fill: '#0969da' }, sLeg); let tx = sv('text', { x: 475, y: 282, 'font-family': 'JetBrains Mono', 'font-size': 18, fill: '#6b6e78' }, sLeg); tx.textContent = 'Worked with in past year';
+sv('circle', { cx: 769, cy: 276, r: 7, fill: '#1a7f37' }, sLeg); sv('circle', { cx: 787, cy: 276, r: 7, fill: '#cf222e' }, sLeg); tx = sv('text', { x: 805, y: 282, 'font-family': 'JetBrains Mono', 'font-size': 18, fill: '#6b6e78' }, sLeg); tx.textContent = 'Want next year: + more than use, − fewer';
 const SR = S1.langs.map((d, i) => {          // same languages, in the same order, in every scope
   const band = sv('rect', { x: 135, y: SY(i) - 30, width: 1402, height: 60, rx: 8, fill: '#fbe8da', opacity: 0 }, sBands);
   const g = sv('g', {}, ks);
-  const lab = sv('text', { x: 414, y: SY(i) + 8, 'text-anchor': 'end', 'font-family': 'Inter', 'font-size': 23, fill: '#1f2944' }, g); lab.textContent = d.name;
+  const lab = sv('text', { x: 414, y: SY(i) + 8, 'text-anchor': 'end', 'font-family': 'Inter', 'font-size': 23, fill: '#1f2328' }, g); lab.textContent = d.name;
+  const sign = sv('text', { x: 430, y: SY(i) + 8, 'font-family': 'JetBrains Mono', 'font-size': 23, 'font-weight': 700 }, g);
   const ln = sv('line', { y1: SY(i), y2: SY(i), stroke: '#9e9ca6', 'stroke-width': 3 }, g);
   const od = sv('circle', { cy: SY(i), r: 12, fill: '#cf5d05' }, g);
-  const bd = sv('circle', { cy: SY(i), r: 12, fill: '#0a6bb5' }, g);
-  return { i, band, g, lab, ln, od, bd };
+  const bd = sv('circle', { cy: SY(i), r: 12, fill: '#0969da' }, g);
+  return { i, band, g, lab, ln, od, bd, sign };
 });
 const sn1 = $('sn1'), sn2 = $('sn2');
 function s9(t) {
   op(sGrid, eo(P(t, 93.9, .5))); op(sLeg, eo(P(t, 93.95, .5)));
+  // first every language the fewer-want group (a diff's removed lines), then Rust and Go (added lines)
   const hA = eo(P(t, 99.45, .45)) * (1 - eo(P(t, 102.35, .45)));
   const hB = eo(P(t, 102.35, .45)) * (1 - eo(P(t, 105.35, .45)));
   SR.forEach(r => {
-    const i = r.i, d = V.langs[i];
+    const i = r.i, d = V.langs[i], up = d.want > d.used;
     r.lab.setAttribute('opacity', eo(P(t, 94.05 + i * .06, .5)));
-    const kb = eo(P(t, 94.3 + i * .12, .35));
+    // all "worked with" dots together, then, after a beat, all "want" dots slide out together
+    const kb = eo(P(t, 94.3 + i * .04, .45));
     r.bd.setAttribute('opacity', kb); r.bd.setAttribute('r', 12 * lerp(.3, 1, kb));
     r.bd.setAttribute('cx', SX(d.used)); r.ln.setAttribute('x1', SX(d.used));
-    const ko = eio(P(t, 95.45 + i * .15, .85));
+    const ko = eio(P(t, 96.1 + i * .03, 1.1));
     const ox = lerp(SX(d.used), SX(d.want), ko);
-    r.od.setAttribute('cx', ox); r.od.setAttribute('opacity', P(t, 95.45 + i * .15, .15));
-    r.ln.setAttribute('x2', ox);
-    const inA = i === 5 || i === 7, inB = i === 0 || i === 1 || i === 3;
+    const col = up ? '#1a7f37' : '#cf222e';
+    r.od.setAttribute('cx', ox); r.od.setAttribute('fill', col);
+    r.ln.setAttribute('x2', ox); r.ln.setAttribute('stroke', ko > .02 ? col : '#9e9ca6');
+    r.sign.textContent = up ? '+' : '−'; r.sign.setAttribute('fill', col); r.sign.setAttribute('opacity', eo(P(t, 97.3, .5)));
+    const inA = !up, inB = up;
     const dim = Math.min(inA ? 1 : 1 - .65 * hA, inB ? 1 : 1 - .65 * hB);
-    r.band.setAttribute('opacity', inA ? hA : inB ? hB : 0);
-    r.ln.setAttribute('opacity', dim); r.od.setAttribute('opacity', P(t, 95.45 + i * .15, .15) * dim); r.bd.setAttribute('opacity', kb * dim);
-    r.lab.setAttribute('fill', dim < .99 ? `rgba(31,41,68,${lerp(.35, 1, (dim - .35) / .65)})` : '#1f2944');
+    r.band.setAttribute('opacity', (inA ? hA : hB) * .9);
+    r.band.setAttribute('fill', up ? '#dafbe1' : '#ffebe9');
+    r.ln.setAttribute('opacity', dim); r.od.setAttribute('opacity', P(t, 96.1 + i * .03, .15) * dim); r.bd.setAttribute('opacity', kb * dim);
+    r.lab.setAttribute('fill', dim < .99 ? `rgba(31,35,40,${lerp(.35, 1, (dim - .35) / .65)})` : '#1f2328');
   });
-  sn1.style.opacity = eo(P(t, 99.6, .5)) * (1 - P(t, 102.3, .4));
-  sn2.style.opacity = eo(P(t, 102.5, .5)) * (1 - P(t, 105.2, .4));
+  $('dropNames').textContent = V.langs.filter(d => d.want < d.used).map(d => d.name).join(', ');
+  sn2.style.opacity = eo(P(t, 99.6, .5)) * (1 - P(t, 102.3, .4));
+  sn1.style.opacity = eo(P(t, 102.5, .5)) * (1 - P(t, 105.2, .4));
 }
 
 /* ================= S10 AI ================= */
@@ -845,23 +955,23 @@ const ai = $('aisvg');
 const AX = i => 315 + 405 * i, AY = v => 840 - v * 5.25;
 const aGrid = sv('g', {}, ai);
 for (let v = 0; v <= 100; v += 20) {
-  sv('line', { x1: 225, x2: 1200, y1: AY(v), y2: AY(v), stroke: v ? '#ebe7df' : '#d0cfc6', 'stroke-width': v ? 1.5 : 2 }, aGrid);
+  sv('line', { x1: 225, x2: 1200, y1: AY(v), y2: AY(v), stroke: v ? '#eaeef2' : '#d0d7de', 'stroke-width': v ? 1.5 : 2 }, aGrid);
   const t2 = sv('text', { x: 210, y: AY(v) + 6, 'text-anchor': 'end', 'font-family': 'JetBrains Mono', 'font-size': 18, fill: '#6b6e78' }, aGrid); t2.textContent = v + '%';
 }
 const aXl = sv('g', {}, ai);
-DATA.aiYears.forEach((y, i) => { const t2 = sv('text', { x: AX(i), y: 882, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 20, fill: '#1f2944' }, aXl); t2.textContent = y; });
-const aArea = sv('polygon', { fill: '#e4eef6' }, ai);
+DATA.aiYears.forEach((y, i) => { const t2 = sv('text', { x: AX(i), y: 882, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 20, fill: '#1f2328' }, aXl); t2.textContent = y; });
+const aArea = sv('polygon', { fill: '#ede6ff' }, ai);
 const aClipP = sv('clipPath', { id: 'aic' }, ai); const aClip = sv('rect', { x: 0, y: 0, width: 0, height: 1080 }, aClipP);
-const lU = sv('polyline', { fill: 'none', stroke: '#0a6bb5', 'stroke-width': 4, 'clip-path': 'url(#aic)' }, ai);
-const lT = sv('polyline', { fill: 'none', stroke: '#0f9a73', 'stroke-width': 4, 'clip-path': 'url(#aic)' }, ai);
+const lU = sv('polyline', { fill: 'none', stroke: '#0969da', 'stroke-width': 4, 'clip-path': 'url(#aic)' }, ai);
+const lT = sv('polyline', { fill: 'none', stroke: '#8250df', 'stroke-width': 4, 'clip-path': 'url(#aic)' }, ai);
 const aPts = [];
-[['use', '#0a6bb5'], ['trust', '#0f9a73']].forEach(([key, col]) => DATA.aiYears.forEach((y, i) => {
+[['use', '#0969da'], ['trust', '#8250df']].forEach(([key, col]) => DATA.aiYears.forEach((y, i) => {
   const c = sv('circle', { r: 8, fill: col, stroke: '#fff', 'stroke-width': 2 }, ai);
   const lb = sv('text', { 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 20, 'font-weight': 500, fill: col }, ai);
   aPts.push({ c, lb, i, key });
 }));
-const eU = sv('text', { x: 1230, 'font-family': 'JetBrains Mono', 'font-size': 20, 'font-weight': 500, fill: '#0a6bb5' }, ai); eU.textContent = 'Use AI tools';
-const eT = sv('text', { x: 1230, 'font-family': 'JetBrains Mono', 'font-size': 20, 'font-weight': 500, fill: '#0f9a73' }, ai); eT.textContent = 'Trust AI output';
+const eU = sv('text', { x: 1230, 'font-family': 'JetBrains Mono', 'font-size': 20, 'font-weight': 500, fill: '#0969da' }, ai); eU.textContent = 'Use AI tools';
+const eT = sv('text', { x: 1230, 'font-family': 'JetBrains Mono', 'font-size': 20, 'font-weight': 500, fill: '#8250df' }, ai); eT.textContent = 'Trust AI output';
 // shaded gap: from the point where use passes trust (between two years, or at the first year if use is already higher)
 function aiGapPoints(U, T) {
   const i = U.findIndex((u, j) => u >= T[j]);
@@ -876,7 +986,7 @@ const aip = $('aip'), aiHead = $('aiHead');
 function scopeS10(s) {
   // use rises every year in all six scopes; trust falls every year in all but India
   const T = s.ai.trust, falls = T.every((v, i) => i === 0 || v < T[i - 1]);
-  aiHead.innerHTML = `More developers use AI every year, but <span style="color:var(--green)">${falls ? 'trust is falling' : "trust hasn't kept up"}</span>. Adoption doesn't mean trust.`;
+  aiHead.innerHTML = `More developers use AI every year, but <span style="color:var(--purple)">${falls ? 'trust is falling' : "trust hasn't kept up"}</span>. Adoption doesn't mean trust.`;
   $('aig1').textContent = s.aiExp[0].group; $('aig2').textContent = s.aiExp[1].group;
   // say one group uses AI more only when the 95% interval of the gap excludes zero
   const g = s.aiGap;
@@ -892,6 +1002,7 @@ function s10(t) {
   aPts.forEach(p => {
     const mine = p.key === 'use' ? U : T, other = p.key === 'use' ? T : U, v = mine[p.i];
     p.c.setAttribute('cx', AX(p.i)); p.c.setAttribute('cy', AY(v));
+    if (p.hit) { p.hit.setAttribute('cx', AX(p.i)); p.hit.setAttribute('cy', AY(v)); }
     // the higher line is labelled above its point, the lower one below; first-year labels sit left of the points
     p.lb.setAttribute('x', p.i === 0 ? 268 : AX(p.i)); p.lb.setAttribute('y', AY(v) + (v >= other[p.i] ? -22 : 39));
     p.lb.textContent = v.toFixed(1) + '%';
@@ -910,18 +1021,18 @@ function s10(t) {
 /* ================= S11 ROADMAP ================= */
 const rm = $('rmsvg');
 const RD = 'M193,630 C420,630 520,495 716,495 C900,495 1000,619 1178,619 C1380,619 1540,452 1725,450';
-const rGray = sv('path', { d: RD, fill: 'none', stroke: '#e4ddd3', 'stroke-width': 5, 'stroke-linecap': 'round' }, rm);
-const rDark = sv('path', { d: RD, fill: 'none', stroke: '#1f2944', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, rm);
+const rGray = sv('path', { d: RD, fill: 'none', stroke: '#eaeef2', 'stroke-width': 5, 'stroke-linecap': 'round' }, rm);
+const rDark = sv('path', { d: RD, fill: 'none', stroke: '#1f2328', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, rm);
 const RL = rDark.getTotalLength();
 rDark.setAttribute('stroke-dasharray', RL); rDark.setAttribute('stroke-dashoffset', RL);
-const rDash = sv('line', { x1: 193, x2: 1725, y1: 833, y2: 833, stroke: '#1f78b4', 'stroke-width': 2.5, 'stroke-dasharray': '7 7' }, rm);
+const rDash = sv('line', { x1: 193, x2: 1725, y1: 833, y2: 833, stroke: '#0969da', 'stroke-width': 2.5, 'stroke-dasharray': '7 7' }, rm);
 const rClipP = sv('clipPath', { id: 'rdc' }, rm); const rClip = sv('rect', { x: 0, y: 800, width: 0, height: 60 }, rClipP); rDash.setAttribute('clip-path', 'url(#rdc)');
 function lenAtX(x) { let lo = 0, hi = RL; for (let n = 0; n < 30; n++) { const m = (lo + hi) / 2; if (rDark.getPointAtLength(m).x < x) lo = m; else hi = m; } return lo; }
 const MS = [{ x: 226, n: 1 }, { x: 716, n: 2 }, { x: 1178, n: 3 }, { x: 1700, n: 4 }].map(m => { const L = lenAtX(m.x), p = rDark.getPointAtLength(L); return { ...m, L, y: p.y }; });
 const msG = MS.map(m => {
   const g = sv('g', { opacity: 0 }, rm);
-  sv('circle', { cx: m.x, cy: m.y, r: 17, fill: '#fff', stroke: '#1f2944', 'stroke-width': 3.5 }, g);
-  const t2 = sv('text', { x: m.x, y: m.y + 6, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 17, 'font-weight': 700, fill: '#1f2944' }, g); t2.textContent = m.n;
+  sv('circle', { cx: m.x, cy: m.y, r: 17, fill: '#fff', stroke: '#1f2328', 'stroke-width': 3.5 }, g);
+  const t2 = sv('text', { x: m.x, y: m.y + 6, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono', 'font-size': 17, 'font-weight': 700, fill: '#1f2328' }, g); t2.textContent = m.n;
   return g;
 });
 const rmlab = $('rmlab');
@@ -965,7 +1076,7 @@ const ybars = $('ybars'), YW = 820, YY = i => 345 + i * 96;
 const YB = HR.map((r, i) => ({
   i,
   L: el(`<div class="abs" style="left:145px;top:${YY(i) - 15}px;font-size:24px;line-height:30px;color:var(--navy);white-space:nowrap">${r}</div>`, ybars),
-  tr: el(`<div class="abs" style="left:450px;top:${YY(i) - 28}px;width:${YW}px;height:56px;background:#efe9e2;border-radius:4px"></div>`, ybars),
+  tr: el(`<div class="abs" style="left:450px;top:${YY(i) - 28}px;width:${YW}px;height:56px;background:#eaeef2;border-radius:4px"></div>`, ybars),
   br: el(`<div class="abs" style="left:450px;top:${YY(i) - 28}px;height:56px;width:0;border-radius:4px"></div>`, ybars),
   nv: el(`<div class="abs serif" style="top:${YY(i) - 24}px;font-size:34px;line-height:48px">0%</div>`, ybars)
 }));
@@ -1033,6 +1144,304 @@ function s12b(t) {                           // page 2: your experience
   pdesc.style.opacity = eo(P(t, 149.3, .5));
 }
 
+
+/* ================= THE REPOSITORY =================
+   Alex's career is a branch, each chapter a commit, the reader is HEAD. A short hash is derived from the
+   chapter's message, so it is stable between visits. */
+const sha = msg => { let h = 2166136261; for (const c of msg) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, '0').slice(0, 7); };
+const COMMITS = [
+  { t: 0, id: 's1', msg: 'init: the other side of the inbox' },
+  { t: 7.7, id: 's2', msg: 'pick: one respondent file' },
+  { t: 25.3, id: 's3', msg: 'every file is a person' },
+  { t: 39.8, id: 's5', msg: "ch1: who's in the room" },
+  { t: 48.0, id: 's6', msg: 'ch1: where developers work' },
+  { t: 60.9, id: 's7', msg: 'ch2: find your peers' },
+  { t: 76.95, id: 's8', msg: 'ch3: experience and pay' },
+  { t: 93.2, id: 's9', msg: 'ch4: use versus interest' },
+  { t: 108.1, id: 's10', msg: 'ch5: the rise of AI' },
+  { t: 123.0, id: 's11', msg: 'merge: the roadmap', merge: true },
+  { t: 137.1, id: 's12', msg: 'you: see where you are' },
+  { t: 156.9, id: 's13', msg: 'tag: v1.0 where do we stand?' }
+].map(c => ({ ...c, sha: sha(c.msg) }));
+// a commit opens on its first composed frame (the first hold after it), never on the blank between two scenes
+function settle(c) {
+  if (c.t === 0) return 0;
+  if (picked === null && c.t < GATE) return GATE;
+  const nx = COMMITS[COMMITS.indexOf(c) + 1];
+  const h = HOLDS.find(([a]) => a >= c.t && (!nx || a < nx.t));
+  return h ? h[0] + .05 : c.t + 1.5;
+}
+// chapter headers become commit lines
+const chapName = { 'CHAPTER 1': 'chapter 1', 'CHAPTER 2': 'chapter 2', 'CHAPTER 3': 'chapter 3', 'CHAPTER 4': 'chapter 4', 'CHAPTER 5': 'chapter 5', 'THE AHA': 'the aha', 'YOUR TURN': 'your turn' };
+document.querySelectorAll('.chap').forEach(e => {
+  const scene = e.closest('.scene'), c = COMMITS.filter(c => c.id === scene.id || (scene.id === 's12b' && c.id === 's12'))[0] || COMMITS[0];
+  const label = chapName[e.textContent.trim()] || e.textContent.trim().toLowerCase();
+  e.style.color = '';
+  e.innerHTML = `<span class="sha">${c.merge ? 'merge' : 'commit'} ${c.sha}</span> · ${label}<span class="ref">HEAD → <span class="pn">Alex</span></span>`;
+});
+// the "→" lines become the next checkout
+const NEXT = { s6: 'ch2', s7: 'ch3', s8: 'ch4', s10: 'roadmap', s11: 'your-turn', s12: 'experience' };
+document.querySelectorAll('.arrow').forEach(e => {
+  const id = e.closest('.scene').id;
+  e.innerHTML = `<span class="cmd">git checkout ${NEXT[id] || 'next'}</span>` + e.innerHTML.replace(/^\s*→\s*/, '');
+});
+
+// the rail: a vertical commit graph down the left edge
+const rail = $('rail'), railTip = $('railTip');
+const RX = 64, RY0 = 150, RY1 = 930;
+const ry = i => RY0 + (RY1 - RY0) * i / (COMMITS.length - 1);
+const railBase = sv('line', { x1: RX, x2: RX, y1: RY0, y2: RY1, stroke: '#d0d7de', 'stroke-width': 2 }, rail);
+const railDone = sv('line', { x1: RX, x2: RX, y1: RY0, y2: RY0, stroke: '#1f2328', 'stroke-width': 2.5 }, rail);
+// the roadmap is a merge: a side branch leaves at chapter 1 and comes back at the aha
+const mi = COMMITS.findIndex(c => c.merge), bi = COMMITS.findIndex(c => c.id === 's6');
+const branch = sv('path', { d: `M${RX},${ry(bi)} C${RX + 22},${ry(bi) + 30} ${RX + 22},${ry(mi) - 30} ${RX},${ry(mi)}`, fill: 'none', stroke: '#d0d7de', 'stroke-width': 2 }, rail);
+const nodes = COMMITS.map((c, i) => {
+  const g = sv('g', { class: 'node' }, rail);
+  sv('circle', { cx: RX, cy: ry(i), r: 12, fill: 'transparent' }, g);           // a larger hit area
+  const dot = sv('circle', { cx: RX, cy: ry(i), r: c.merge ? 6.5 : 5, fill: '#fff', stroke: '#1f2328', 'stroke-width': 2.5 }, g);
+  g.addEventListener('mouseenter', () => { railTip.innerHTML = `<span class="sha">${c.sha}</span>${c.msg}`; railTip.style.top = (ry(i) - 13) + 'px'; railTip.style.opacity = 1; });
+  g.addEventListener('mouseleave', () => { railTip.style.opacity = 0; });
+  g.addEventListener('click', () => { if (picked !== null || c.t <= GATE) window.scrollTo({ top: scrollAtTime(settle(c)), behavior: 'smooth' }); });
+  return { c, dot, y: ry(i) };
+});
+const headG = sv('g', {}, rail);
+const headDot = sv('circle', { cx: RX, r: 8, fill: '#d45d00', stroke: '#fff', 'stroke-width': 2.5 }, headG);
+const headTxt = sv('text', { x: RX + 16, 'font-family': 'JetBrains Mono', 'font-size': 13, 'font-weight': 700, fill: '#d45d00' }, headG);
+headTxt.textContent = 'HEAD';
+function railRender(t) {
+  let i = 0; while (i < COMMITS.length - 1 && t >= COMMITS[i + 1].t) i++;
+  const a = COMMITS[i], b = COMMITS[Math.min(i + 1, COMMITS.length - 1)];
+  const f = b === a ? 0 : cl((t - a.t) / (b.t - a.t));
+  const y = lerp(ry(i), ry(Math.min(i + 1, COMMITS.length - 1)), eio(f));
+  headDot.setAttribute('cy', y); headTxt.setAttribute('y', y + 4.5);
+  railDone.setAttribute('y2', y);
+  nodes.forEach((n, j) => n.dot.setAttribute('fill', j <= i ? '#1f2328' : '#fff'));
+  const vis = 1 - P(t, 156.5, .8);                                  // the ending draws its own graph
+  rail.style.opacity = vis; railTip.style.visibility = vis > .5 ? 'visible' : 'hidden';
+}
+
+// the roadmap's stops are commits; each opens the chapter that backs it (TA: clickable roadmap stops)
+const STOP_GO = [66.25, 85.65, 98.05, 70.45];      // composed frames: ch2 entry roles, ch3 pay, ch4 languages, ch2 architects
+const STOP_SHA = ['start: a common entry role', 'grow: build experience', 'learn: develop expertise', 'branch: an advanced role'].map(sha);
+msG.forEach((g, i) => {
+  g.style.cursor = 'pointer'; g.style.pointerEvents = 'auto';
+});
+const openStop = i => () => window.scrollTo({ top: scrollAtTime(STOP_GO[i]), behavior: 'smooth' });
+RLB.forEach((e, i) => {
+  e.classList.add('lrow'); e.style.pointerEvents = 'auto';
+  e.insertAdjacentHTML('afterbegin', `<div class="mono" style="font-size:15px;line-height:20px;color:#9a6700;margin-bottom:6px">${STOP_SHA[i]} · open chapter ↗</div>`);
+  e.addEventListener('click', openStop(i));
+});
+
+// the ending: the story's own log, newest first, with the numbers of the scope on screen
+const glog = $('glog');
+function glogLines() {
+  const v = V, pct = x => Math.round(x) + '%', place = country === ALL ? 'all respondents' : country;
+  const fe = v.heat.pct[HR.indexOf('Front-end')][0], fs = v.heat.pct[HR.indexOf('Full-stack')][0];
+  const up = v.langs.filter(d => d.want > d.used).map(d => d.name), down = v.langs.filter(d => d.want < d.used).map(d => d.name);
+  const pay = v.pay ? (() => { const m = v.pay.map(d => d.median / 1000); const top = d3.maxIndex(m.slice(0, v.pay.map(d => d.shown).lastIndexOf(true) + 1)); return `median pay $${Math.round(m[0])}K → $${Math.round(m[top])}K by ${PXL[top]} years`; })() : 'pay: one country at a time';
+  return [
+    [COMMITS[11], `(<span class="ref">HEAD → ${P0().name.toLowerCase()}</span>, tag: v1.0) where do we stand?`],
+    [COMMITS[10], 'you: see where you are'],
+    [COMMITS[9], 'merge: start in front-end or full-stack, grow toward architect'],
+    [COMMITS[8], `ch5: AI use ${pct(v.ai.use[0])} → ${pct(v.ai.use[2])}, trust ${pct(v.ai.trust[0])} → ${pct(v.ai.trust[2])}`],
+    [COMMITS[7], `ch4: + ${up.join(', ')}   − ${down.slice(0, 3).join(', ')}${down.length > 3 ? ' …' : ''}`],
+    [COMMITS[6], `ch3: ${pay}`],
+    [COMMITS[5], `ch2: first 1–5 years: ${pct(fe)} of front-end, ${pct(fs)} of full-stack`],
+    [COMMITS[4], `ch1: full-stack is the most common role (${v.bars.fs.toFixed(1)}%) · ${place}`],
+    [COMMITS[0], 'init: the other side of the inbox']
+  ];
+}
+let glogEls = null, glogKey = '';
+function s13(t) {
+  const key = country + '|' + picked;
+  if (key !== glogKey) {
+    glogKey = key;
+    glog.innerHTML = glogLines().map(([c, m]) => `<div class="lrow" data-t="${c.t}"><span class="g">* </span><span class="sha">${c.sha}</span> ${m}</div>`).join('');
+    glogEls = [...glog.children];
+    glogEls.forEach(e => e.addEventListener('click', () => window.scrollTo({ top: scrollAtTime(+e.dataset.t + .2), behavior: 'smooth' })));
+  }
+  glog.style.pointerEvents = t > 157 ? 'auto' : 'none';
+  glogEls.forEach((e, i) => { const k = eo(P(t, 157.2 + i * .2, .4)); e.style.opacity = k; e.style.transform = `translateX(${(1 - k) * -12}px)`; });
+}
+
+
+/* ================= INTERACTION =================
+   Every mark answers a hover and a keyboard focus with the same card: what it is, its value, its base. */
+const hc = $('hc');
+const stageBox = () => { const r = stage.getBoundingClientRect(); return { x: r.left, y: r.top, s: r.width / 1920 }; };
+function showCard(target, html, below) {
+  hc.innerHTML = html;
+  const b = stageBox(), r = target.getBoundingClientRect();
+  const cx = (r.left + r.width / 2 - b.x) / b.s, top = (r.top - b.y) / b.s, bot = (r.bottom - b.y) / b.s;
+  const w = hc.offsetWidth, h = hc.offsetHeight;
+  const left = cl(cx - w / 2, 20, 1900 - w);
+  hc.style.setProperty('--ax', (cx - left) + 'px');
+  hc.style.left = left + 'px';
+  hc.classList.toggle('below', !!below);
+  hc.style.top = (below ? Math.min(1070 - h, bot + 14) : Math.max(10, top - h - 14)) + 'px';
+  hc.classList.add('on');
+}
+const hideCard = () => hc.classList.remove('on');
+const card = (k, v, n) => `<div class="k">${k}</div><div class="v">${v}</div>${n ? `<div class="n">${n}</div>` : ''}`;
+const scopeName = () => country === ALL ? 'all respondents' : country;
+function hot(e, html, onClick, below) {              // make an element hoverable, focusable and (optionally) clickable
+  e.classList.add('hot'); e.setAttribute('tabindex', '0');
+  const on = () => showCard(e, html(), below);
+  e.addEventListener('mouseenter', on); e.addEventListener('focus', on);
+  e.addEventListener('mouseleave', hideCard); e.addEventListener('blur', hideCard);
+  if (onClick) {
+    e.addEventListener('click', onClick);
+    e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onClick(); } });
+  }
+}
+const cnt = (pct, n) => nf(Math.round(pct * n / 100));
+
+// chapter 1 bars and the last section's bars (the fill and value sit on the track, so the track takes the pointer)
+[...B, ...YB].forEach(b => { b.br.style.pointerEvents = b.nv.style.pointerEvents = 'none'; });
+yRing.style.pointerEvents = yTag.style.pointerEvents = 'none';
+B.forEach(b => hot(b.tr, () => { const v = S1.bars[b.key]; return card(`${bdef[b.i][0]} · ${scopeName()} · 2025`, `${v.toFixed(1)}%`, `${cnt(v, S1.bars.n)} of ${nf(S1.bars.n)} who reported a role`); }));
+YB.forEach(b => hot(b.tr, () => { const v = S1.bars.roles[b.i]; return card(`${HR[b.i]} · ${scopeName()}`, `${v.toFixed(1)}%`, `${cnt(v, S1.bars.n)} of ${nf(S1.bars.n)} who reported a role · click: make this your role`); },
+  () => setLocator(b.i, youC, false)));
+// the crowd's groups
+gls.forEach((e, g) => { e.style.pointerEvents = 'auto'; hot(e, () => card('who\'s in the room · all respondents', `${DATA.roomCounts[g]} dots`, `≈ ${nf(DATA.roomCounts[g] * 100)} people · 1 dot ≈ 100 respondents`)); });
+
+// heatmaps: a crosshair on hover; on the last page a click moves "you"
+G1.rows.forEach(e => e.classList.add('rowlab')); G1.cols.forEach(e => e.classList.add('collab'));
+G2.rows.forEach(e => e.classList.add('rowlab')); G2.cols.forEach(e => e.classList.add('collab'));
+function heatHot(G, clickToMove) {
+  G.cells.forEach(o => {
+    const html = () => { const H = S1.heat; return card(`${HR[o.i]} · ${HC[o.j]} years · ${scopeName()}`, H.shown[o.i] ? `${H.pct[o.i][o.j].toFixed(1)}%` : '—',
+      H.shown[o.i] ? `${nf(H.cnt[o.i][o.j])} of ${nf(H.n[o.i])} ${NOUN[o.i]}${clickToMove ? ' · click: this is me' : ''}` : `only ${H.n[o.i]} answers: too few to show`); };
+    hot(o.c, html, clickToMove ? () => setLocator(o.i, o.j, false) : null);
+    const cross = on => {
+      G.cells.forEach(p => p.c.classList.toggle('cross', on && (p.i === o.i || p.j === o.j) && p !== o));
+      o.c.classList.toggle('me-hover', on);
+      G.rows[o.i].classList.toggle('on', on); G.cols[o.j].classList.toggle('on', on);
+    };
+    o.c.addEventListener('mouseenter', () => cross(true)); o.c.addEventListener('focus', () => cross(true));
+    o.c.addEventListener('mouseleave', () => cross(false)); o.c.addEventListener('blur', () => cross(false));
+  });
+}
+heatHot(G1, false); heatHot(G2, true);
+
+// pay: a scrubber that follows the pointer across the bands; each band is also focusable
+const scrub = $('scrub');
+const payHit = PXL.map((b, i) => {
+  const r = sv('rect', { x: PX(i) - 110, y: 370, width: 220, height: 450, fill: 'transparent' }, ps);
+  const html = () => { const d = S1.pay && S1.pay[i]; if (!d) return card('pay', 'pick a country', 'USD is not comparable across countries');
+    return card(`${d.band} years · ${scopeName()} · professional developers`, d.shown ? `${kfmt(d.median / 1000)} <small>median</small>` : `n = ${d.n}`,
+      d.shown ? `middle half ${kfmt(d.q1 / 1000)}–${kfmt(d.q3 / 1000)} · n = ${nf(d.n)}` : 'under 30 answers: too few to show'); };
+  hot(r, html);
+  const show = on => { scrub.style.opacity = on ? 1 : 0; scrub.style.left = (PX(i) - 1) + 'px'; PP[i].dot.setAttribute('r', on ? 15 : 11); };
+  r.addEventListener('mouseenter', () => show(true)); r.addEventListener('focus', () => show(true));
+  r.addEventListener('mouseleave', () => show(false)); r.addEventListener('blur', () => show(false));
+  return r;
+});
+
+// languages: hover a row for its two shares; click it for who wants it, by years of work
+let WANT = null;
+d3.csv('data/languages_wanted_by_experience_2025.csv', d3.autoType).then(rows => { WANT = rows; }).catch(() => { WANT = []; });
+const ldet = $('ldet');
+function langDetail(name) {
+  const rows = (WANT || []).filter(d => d.language === name);
+  const close = `<button class="x" aria-label="Close" onclick="document.getElementById('ldet').classList.remove('on')">×</button>`;
+  if (!rows.length) {
+    ldet.innerHTML = `${close}<div class="k">want next year, by years of work</div><h4>${name}</h4><div class="note">Not in the experience table (it covers Python, JavaScript, TypeScript, SQL, HTML/CSS, Rust, Go, Java, C#).</div>`;
+  } else {
+    const max = d3.max(WANT, d => d.want_pct);
+    ldet.innerHTML = `${close}<div class="k">want next year, by years of work</div><h4>${name}</h4>` + rows.map(d =>
+      `<div class="lab"><span>${d.group}</span><b>${d.want_pct.toFixed(1)}%</b></div><div class="bar" style="width:${(d.want_pct / max * 100).toFixed(1)}%;background:${d.group.startsWith('1') ? 'var(--orange)' : 'var(--blue)'}"></div>`).join('')
+      + `<div class="note">Professional developers who answered, all respondents (n = ${rows.map(d => nf(d.n)).join(' / ')}). This table has no country breakdown.</div>`;
+  }
+  ldet.classList.add('on'); sn1.style.visibility = sn2.style.visibility = 'hidden';
+}
+SR.forEach(r => {
+  r.band.style.pointerEvents = 'all';
+  hot(r.band, () => { const d = S1.langs[r.i], diff = d.want - d.used;
+    return card(`${d.name} · ${scopeName()} · 2025`, `${d.used.toFixed(1)}% → ${d.want.toFixed(1)}%`,
+      `${diff > 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)} pts · worked with → want next year · of ${nf(S1.langN)} who answered both · click for detail`); },
+    () => langDetail(S1.langs[r.i].name));
+});
+
+// AI: each point
+aPts.forEach(p => {
+  const hit = sv('circle', { r: 24, fill: 'transparent' }, ai);
+  p.hit = hit;
+  hot(hit, () => { const v = (p.key === 'use' ? S1.ai.use : S1.ai.trust)[p.i];
+    return card(`${DATA.aiYears[p.i]} · ${p.key === 'use' ? 'use AI tools' : 'trust AI output'} · ${scopeName()}`, `${v.toFixed(1)}%`,
+      p.key === 'use' ? `of ${nf(S1.ai.n[p.i])} who answered the use question` : 'of current AI users who answered the trust question'); });
+});
+
+// roadmap stops: the evidence behind each one
+const stopCard = i => () => {
+  const H = S1.heat, fe = H.pct[HR.indexOf('Front-end')][0], fs = H.pct[HR.indexOf('Full-stack')][0];
+  if (i === 0) return card(`${STOP_SHA[0]} · evidence: chapter 2`, `${Math.round(fe)}% · ${Math.round(fs)}%`, `of front-end · full-stack developers are in their first 1–5 years (${scopeName()}) · click to open`);
+  if (i === 1) { const d = S1.pay; if (!d) return card(`${STOP_SHA[1]} · evidence: chapter 3`, 'pay rises', 'pick a country to see by how much'); const m = d.map(x => x.median); const top = d3.maxIndex(m.slice(0, d.map(x => x.shown).lastIndexOf(true) + 1));
+    return card(`${STOP_SHA[1]} · evidence: chapter 3`, `${kfmt(m[0] / 1000)} → ${kfmt(m[top] / 1000)}`, `median pay, ${d[0].band} to ${d[top].band} years (${scopeName()}) · click to open`); }
+  if (i === 2) { const up = S1.langs.filter(d => d.want > d.used).map(d => d.name).join(', ');
+    return card(`${STOP_SHA[2]} · evidence: chapter 4`, 'JS · SQL · Python', `each used by more than half; more people want ${up} than use them (${scopeName()}) · click to open`); }
+  return card(`${STOP_SHA[3]} · evidence: chapter 2`, `${HC[archPeak]} years`, `where architects peak (${Math.round(H.pct[archRow][archPeak])}%, ${scopeName()}) · click to open`);
+};
+// stops 2 and 4 carry their label above, so their card opens below
+msG.forEach((g, i) => hot(g, stopCard(i), openStop(i), i % 2 === 1));
+RLB.forEach((e, i) => { e.addEventListener('mouseenter', () => showCard(msG[i], stopCard(i)(), i % 2 === 1)); e.addEventListener('mouseleave', hideCard); });
+
+// the cards can be picked with the keyboard
+fcards.forEach((e, i) => { e.setAttribute('tabindex', '0'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', `Respondent file ${PERSONAS[i].id}`);
+  e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(i); } }); });
+
+// j / k (and ← / →): the next or previous commit
+function goCommit(dir) {
+  const t = timeAtScroll(scrollY);
+  const list = COMMITS.map(settle);
+  const target = dir > 0 ? list.find(x => x > t + .3) : [...list].reverse().find(x => x < t - .3);
+  if (target === undefined) return;
+  if (dir > 0 && picked === null && target > GATE) return;
+  window.scrollTo({ top: scrollAtTime(target), behavior: 'smooth' });
+  keysUsed();
+}
+const keysEl = $('keys');
+let keysSeen = false;
+function keysUsed() { if (!keysSeen) { keysSeen = true; keysEl.style.opacity = .35; } }
+
+// command palette: chapters, countries, actions
+const pal = $('pal'), palIn = $('palIn'), palList = $('palList');
+let palItems = [], palSel = 0;
+function palAll() {
+  const items = COMMITS.map(c => ({ sha: c.sha, label: c.msg, kind: 'commit', run: () => { if (picked !== null || c.t <= GATE) window.scrollTo({ top: scrollAtTime(settle(c)) }); } }));
+  DATA.countries.forEach(c => items.push({ sha: '', label: `show: ${c}`, kind: 'country', run: () => setCountry(c, false) }));
+  items.push({ sha: '', label: 'pick another respondent file', kind: 'action', run: () => { picked = null; window.scrollTo({ top: scrollAtTime(10.5) }); } });
+  return items;
+}
+function palDraw() {
+  const q = palIn.value.toLowerCase().split(/\s+/).filter(Boolean);
+  palItems = palAll().filter(it => q.every(w => (it.label + ' ' + it.kind + ' ' + it.sha).toLowerCase().includes(w)));
+  palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
+  palList.innerHTML = palItems.map((it, i) => `<li class="${i === palSel ? 'pal-sel' : ''}" data-i="${i}"><span class="sha">${it.sha}</span><span></span><span class="kind">${it.kind}</span></li>`).join('');
+  [...palList.children].forEach((li, i) => { li.children[1].textContent = palItems[i].label; li.addEventListener('click', () => palRun(i)); });
+}
+function palOpen() { document.body.classList.add('pal'); palIn.value = ''; palSel = 0; palDraw(); palIn.focus(); keysUsed(); }
+function palClose() { document.body.classList.remove('pal'); }
+function palRun(i) { const it = palItems[i]; palClose(); if (it) it.run(); }
+palIn.addEventListener('input', () => { palSel = 0; palDraw(); });
+palIn.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { palSel = Math.min(palItems.length - 1, palSel + 1); palDraw(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { palSel = Math.max(0, palSel - 1); palDraw(); e.preventDefault(); }
+  else if (e.key === 'Enter') { palRun(palSel); e.preventDefault(); }
+  else if (e.key === 'Escape') palClose();
+});
+$('palBack').addEventListener('click', palClose);
+addEventListener('keydown', e => {
+  const inField = e.target.closest && e.target.closest('input, select, textarea');
+  if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); document.body.classList.contains('pal') ? palClose() : palOpen(); return; }
+  if (inField || document.body.classList.contains('pal')) return;
+  if (e.key === '/') { e.preventDefault(); palOpen(); }
+  else if (e.key === 'j' || e.key === 'ArrowRight') { e.preventDefault(); goCommit(1); }
+  else if (e.key === 'k' || e.key === 'ArrowLeft') { e.preventDefault(); goCommit(-1); }
+  else if (e.key === 'Escape') { hideCard(); ldet.classList.remove('on'); sn1.style.visibility = sn2.style.visibility = ''; }
+});
+
 /* ================= MASTER ================= */
 function render(t) {
   t -= 0.15;
@@ -1057,12 +1466,18 @@ function render(t) {
   if (t > 122.9 && t < 137) s11(t);
   if (t > 137 && t < 146.7) s12(t);
   if (t > 146.6 && t < 156.7) s12b(t);
+  if (t > 156.5) s13(t);
+  railRender(t);
+  if (Math.abs(t - lastHcT) > 1.2) { hideCard(); lastHcT = t; }
+  if (!(t > 93 && t < 107.5) && ldet.classList.contains('on')) { ldet.classList.remove('on'); sn1.style.visibility = sn2.style.visibility = ''; }
+  keysEl.style.opacity = (keysSeen ? .35 : 1) * (t > 12.5 && t < 156.5 ? 1 : 0);
   // country switch: from the chapter 1 bars to the end of the last section; the hint shows on its first appearance
   const sw = eo(P(t, 48.3, .5)) * (1 - P(t, 156.0, .6));
   cswitch.style.opacity = sw; cswitch.style.visibility = sw > 0 ? 'visible' : 'hidden'; cswitch.style.pointerEvents = sw > .5 ? 'auto' : 'none';
   chint.style.opacity = country === P0().country ? eo(P(t, 48.8, .5)) * (1 - P(t, 58.6, .6)) : 0;
 }
 const END = 163;
+let lastHcT = 0;
 window.__render = render;
 /* ---------- scroll-driven timeline ----------
    Scroll position maps to story time. Passages where the video only holds
@@ -1101,13 +1516,17 @@ function uiTick() {
   return moving;
 }
 let dirty = true;
-let cur = timeAtScroll(window.scrollY), last = -1;
+let cur = timeAtScroll(window.scrollY), last = -1, lastNow = performance.now();
 function frame() {
   // ?t= holds one moment, but the loop keeps running so the switch and menus still animate there
   let target = still !== null ? +still : timeAtScroll(window.scrollY);
   if (picked === null && still === null) target = Math.min(target, GATE);
   // ease toward the scroll target so wheel steps feel smooth
-  cur += (target - cur) * (Math.abs(target - cur) < .002 ? 1 : .14);
+  // a wheel notch plays over a few dozen frames; a long jump arrives within a second (draft 2)
+  const now = performance.now(), dt = Math.min(.1, (now - lastNow) / 1000); lastNow = now;
+  const gap = target - cur, ag = Math.abs(gap);
+  if (ag < .002) cur = target;
+  else cur += Math.sign(gap) * Math.max(ag * (1 - Math.exp(-(8 + .6 * ag) * dt)), Math.min(ag, .6 * dt));
   const ui = uiTick();
   if (cur !== last || dirty || ui) { render(cur); last = cur; dirty = false; }
   requestAnimationFrame(frame);
