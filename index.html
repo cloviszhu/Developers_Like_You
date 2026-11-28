@@ -1266,14 +1266,14 @@ RLB.forEach((e, i) => {
 // Once the reader has a branch it merges here, and its commit carries their own numbers.
 const glog = $('glog');
 function youLines() {
-  const v = V, r = mine.r, c = mine.c, where = whereIn();
+  const v = S1, r = mine.r, c = mine.c, where = whereIn();
   const lines = [`config: ${HR[r]} · ${HC[c]} years · ${country === ALL ? 'all respondents' : country}`];
   lines.push((v.heat.shown[r] ? `${Math.round(v.heat.pct[r][c])}% of ${NOUN[r]}${where} are at your stage; ` : '') + `${v.bars.roles[r].toFixed(1)}% of respondents${v.heat.shown[r] ? '' : where} are ${NOUN[r]}`);
   if (v.pay) { const ix = payBandsOf(c).filter(i => v.pay[i].shown); if (ix.length) lines.push(`median pay at ${ix.map(i => PXL[i]).join(' / ')} years${where}: ${ix.map(i => kfmt(v.pay[i].median / 1000)).join(' / ')}`); }
   return lines;
 }
 function glogLines() {
-  const v = V, pct = x => Math.round(x) + '%', place = country === ALL ? 'all respondents' : country;
+  const v = S1, pct = x => Math.round(x) + '%', place = country === ALL ? 'all respondents' : country;
   const fe = v.heat.pct[HR.indexOf('Front-end')][0], fs = v.heat.pct[HR.indexOf('Full-stack')][0];
   const up = v.langs.filter(d => d.want > d.used).map(d => d.name), down = v.langs.filter(d => d.want < d.used).map(d => d.name);
   const pay = v.pay ? (() => { const m = v.pay.map(d => d.median / 1000); const top = d3.maxIndex(m.slice(0, v.pay.map(d => d.shown).lastIndexOf(true) + 1)); return `median pay $${Math.round(m[0])}K → $${Math.round(m[top])}K by ${PXL[top]} years`; })() : 'pay: one country at a time';
