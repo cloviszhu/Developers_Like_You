@@ -10,9 +10,7 @@
 
 <a href="https://cloviszhu.github.io/Developers_Like_You/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20open%20the%20story-0c7b93?style=for-the-badge" alt="Open the story"></a>
 
-<br><br>
-
-<img alt="D3.js v7.9" src="https://img.shields.io/badge/D3.js-v7.9-1f2328?style=flat-square&logo=d3dotjs&logoColor=white">
+<img alt="D3.js v7.9" src="https://img.shields.io/badge/D3.js-v7.9-1f2328?style=flat-square&logo=d3&logoColor=white">
 <img alt="Vanilla JS, no build step" src="https://img.shields.io/badge/vanilla_JS-no_build_step-1f2328?style=flat-square&logo=javascript&logoColor=white">
 <img alt="Data: Stack Overflow Developer Survey 2023 to 2025" src="https://img.shields.io/badge/data-Stack_Overflow_Survey_2023%E2%80%932025-1f2328?style=flat-square&logo=stackoverflow&logoColor=white">
 <a href="https://github.com/cloviszhu/Developers_Like_You/actions/workflows/pages.yml"><img alt="Deploy status" src="https://img.shields.io/github/actions/workflow/status/cloviszhu/Developers_Like_You/pages.yml?branch=main&style=flat-square&label=deploy"></a>
